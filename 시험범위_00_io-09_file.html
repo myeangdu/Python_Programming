@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>파이썬 시험 노트 00–09</title>
+<meta name="claude:search" content="고등학교 파이썬 프로그래밍 수업의 입출력부터 파일·JSON까지 시험 범위를 단원별로 정리한 공부 노트입니다. 예제 코드와 출력 결과, 헷갈리는 비교표, 수업 코드 오류 정리, 누르면 정답이 나오는 빈칸 모드와 셀프 테스트가 있습니다. 왼쪽 목차가 있는 한 단 읽기 레이아웃의 요약 노트이자 시험 대비 치트시트입니다.">
+<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail on the left (desktop), single reading column; blank-mode toggle hides key terms like the class worksheets */
+:root{
+  --bg:#f6f7fb; --surface:#ffffff; --fg:#1b2033; --muted:#5b6380; --line:#dfe3ee;
+  --accent:#2f56c9; --accent-soft:#e6ecfb; --warn:#a35a00; --warn-soft:#fff3e0;
+  --code-bg:#eef1f8; --blank:#c9d3ef;
+  --f-sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12151f; --surface:#1a1e2b; --fg:#e6e9f3; --muted:#9aa2bd; --line:#2c3243;
+  --accent:#8fa9ff; --accent-soft:#232c4a; --warn:#ffb85c; --warn-soft:#33281a;
+  --code-bg:#20253a; --blank:#3a4568; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151f; --surface:#1a1e2b; --fg:#e6e9f3; --muted:#9aa2bd; --line:#2c3243;
+  --accent:#8fa9ff; --accent-soft:#232c4a; --warn:#ffb85c; --warn-soft:#33281a;
+  --code-bg:#20253a; --blank:#3a4568; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-sans);font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding-block:32px 80px}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}}
+
+/* rail */
+nav.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;font-size:13.5px}
+nav.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+nav.rail a{display:flex;gap:10px;padding:5px 10px;border-radius:6px;color:var(--muted);text-decoration:none}
+nav.rail a:hover,nav.rail a:focus-visible{background:var(--accent-soft);color:var(--fg);outline:none}
+nav.rail a span{font-family:var(--f-mono);font-size:12px;color:var(--accent);min-width:20px}
+@media (max-width:860px){
+  nav.rail{position:static}
+  nav.rail ol{display:flex;flex-wrap:wrap;gap:6px}
+  nav.rail a{border:1px solid var(--line);padding:3px 10px;background:var(--surface)}
+}
+
+header.top{display:grid;gap:14px;margin-bottom:28px}
+header.top h1{font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:1.25;margin:0;text-wrap:balance;letter-spacing:-.01em}
+header.top p{margin:0;color:var(--muted);max-width:62ch}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toggle{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--accent);color:var(--accent);background:var(--surface);
+  padding:7px 14px;border-radius:999px;cursor:pointer}
+.toggle[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted)}
+
+main{min-width:0}
+section{padding-top:28px;margin-top:28px;border-top:1px solid var(--line);scroll-margin-top:16px}
+section:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+h2{font-size:1.45rem;margin:2px 0 12px;text-wrap:balance}
+h3{font-size:1.05rem;margin:22px 0 6px}
+p,li{max-width:70ch}
+ul{padding-left:1.2em;margin:6px 0}
+li{margin:3px 0}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:13.5px;line-height:1.6;background:var(--code-bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:10px 0}
+pre code{background:none;padding:0;font-size:inherit}
+pre .c{color:var(--muted)}
+.tbl{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:500}
+td code{white-space:nowrap}
+.warn{background:var(--warn-soft);border-left:3px solid var(--warn);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0;max-width:70ch}
+.warn b:first-child{color:var(--warn)}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0;max-width:70ch}
+.note b:first-child{color:var(--accent)}
+.quiz-group{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--muted);margin-top:14px;text-transform:uppercase}
+
+/* blanks */
+.bl{font-weight:700;color:var(--accent)}
+body.blank .bl{color:transparent;background:var(--blank);border-radius:4px;cursor:pointer;user-select:none;padding:0 4px}
+body.blank .bl code{color:transparent;background:none}
+body.blank .bl.show{color:var(--accent);background:var(--accent-soft)}
+body.blank .bl.show code{color:inherit}
+
+/* quiz */
+.quiz{display:grid;gap:8px;margin-top:10px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details summary{cursor:pointer;font-weight:500}
+details summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details[open] summary{margin-bottom:6px}
+details .ans{color:var(--accent);font-family:var(--f-mono);font-size:14px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="wrap">
+<nav class="rail" aria-label="단원">
+  <ol>
+    <li><a href="#io"><span>00</span>입출력</a></li>
+    <li><a href="#datatype"><span>01</span>자료형·문자열</a></li>
+    <li><a href="#operator"><span>02</span>연산자</a></li>
+    <li><a href="#control"><span>03</span>조건·반복</a></li>
+    <li><a href="#collection"><span>04</span>컬렉션</a></li>
+    <li><a href="#function"><span>05</span>함수</a></li>
+    <li><a href="#module"><span>06</span>모듈·패키지</a></li>
+    <li><a href="#class"><span>07</span>클래스</a></li>
+    <li><a href="#exception"><span>08</span>예외 처리</a></li>
+    <li><a href="#file"><span>09</span>파일·JSON</a></li>
+    <li><a href="#errata"><span>!</span>수업 코드 오류</a></li>
+    <li><a href="#compare"><span>✓</span>헷갈리는 것</a></li>
+    <li><a href="#quiz"><span>?</span>빠른 점검</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <div class="eyebrow">Python Programming · 시험 범위</div>
+  <h1>00_io ~ 09_file 핵심 정리</h1>
+  <p>수업 예제 폴더 순서대로 정리했고, 예제 코드에 나온 출력값과 함정까지 담았습니다. 파란 굵은 글씨는 수업 코드에서 <code>( 빈칸 )</code>으로 나왔던 용어예요. 빈칸 모드를 켜면 가려지고, 누르면 하나씩 보입니다.</p>
+  <div class="toolbar">
+    <button class="toggle" id="blankToggle" type="button" aria-pressed="false">빈칸 모드 켜기</button>
+    <button class="toggle" id="revealAll" type="button" hidden>전부 보기</button>
+    <span class="hint" id="blankHint" hidden>가려진 칸을 눌러 정답 확인</span>
+  </div>
+</header>
+
+<!-- 00 -->
+<section id="io">
+  <div class="eyebrow">00_io</div>
+  <h2>입출력</h2>
+  <ul>
+    <li><code>input()</code>은 입력을 항상 <span class="bl">문자열(str)</span>로 돌려준다. <code>type(input())</code> → <code>&lt;class 'str'&gt;</code></li>
+    <li>숫자로 쓰려면 <code>int(input())</code>, <code>float(input())</code>. 한 줄에 하나씩 받으려면 input()을 여러 번 호출.</li>
+    <li><code>input().split()</code> → 공백으로 나눈 <b>문자열 리스트</b>: <code>"1 2 3"</code> → <code>['1', '2', '3']</code></li>
+    <li><code>map(함수, 리스트)</code>: 리스트의 각 항목에 함수를 적용한다.</li>
+  </ul>
+<pre><code>a, b, c = map(int, input().split())        <span class="c"># "1 2 3" → 1 2 3 (개수가 정확히 맞아야 함)</span>
+nums = list(map(int, input().split()))    <span class="c"># 개수 상관없이 정수 리스트 [1, 2, 3]</span>
+
+print(a, end=" ")     <span class="c"># 끝 문자열 (기본 "\n") → 줄바꿈 안 하고 공백</span>
+print(b)
+print(a, b, sep="")   <span class="c"># 사이 문자열 (기본 " ") → 12 처럼 붙어서 출력</span></code></pre>
+</section>
+
+<!-- 01 -->
+<section id="datatype">
+  <div class="eyebrow">01_datatype</div>
+  <h2>자료형과 문자열</h2>
+  <h3>변수 (ex1)</h3>
+  <ul>
+    <li>파이썬은 값을 넣을 때 자료형이 정해지는 <span class="bl">동적 타이핑</span> 언어. <code>type(값)</code>으로 확인.</li>
+    <li><code>a = 2, b</code> → 쉼표가 있으면 <b>튜플</b>이 된다: <code>(2, 3)</code></li>
+    <li><code>a = 2; b = 3</code> → 세미콜론으로 한 줄에 여러 문장. <code>x = y = z = 0</code> 여러 변수에 같은 값.</li>
+    <li>swap: <code>temp</code> 변수를 쓰는 방법 또는 <code>a, b = b, a</code></li>
+    <li>변수명 규칙: 문자·숫자·언더바만, <b>숫자로 시작 불가</b>, 대소문자 구분, 예약어(<code>class</code>) 불가. <code>name!</code>도 불가. 한글 변수명(<code>이름</code>)은 가능.</li>
+    <li>관례: <code>student_name</code>(snake_case, 변수·함수), <code>studentName</code>(camelCase), <code>MAX_COUNT</code>(상수는 대문자), 클래스는 <code>Dog</code>처럼 첫 글자 대문자.</li>
+  </ul>
+
+  <h3>숫자형 (ex2)</h3>
+  <ul>
+    <li>기본 자료형: 숫자형(정수형 int, 실수형 float), 불리언, 문자열 / 컬렉션 자료형: 리스트, 튜플, 딕셔너리, 집합</li>
+    <li>파이썬 정수는 크기 제한이 없어 <b>오버플로우가 없다</b>. <code>2 ** 31 - 1 + 1</code>도 그냥 2147483648.</li>
+    <li>실수는 64비트 부동소수점: 부호 1비트 + 지수부 11비트 + 가수부 52비트.</li>
+  </ul>
+<pre><code>import sys
+sys.float_info.max     <span class="c"># 1.7976931348623157e+308  표현 가능한 가장 큰 실수</span>
+sys.float_info.min     <span class="c"># 2.2250738585072014e-308  가장 작은 양의 (정규화된) 실수</span>
+-sys.float_info.max    <span class="c"># 가장 작은(음수 쪽) 실수</span>
+print(1.7e308, 1.8e308)   <span class="c"># 1.7e+308 inf  ← 최대값을 넘으면 무한대(inf)</span>
+x = 10 * 100           <span class="c"># 1000 (int)</span></code></pre>
+<pre><code>bin(10), oct(10), hex(10)   <span class="c"># '0b1010' '0o12' '0xa'</span>
+ord("A"), chr(65)           <span class="c"># 65 'A'</span>
+print(0.1 + 0.2 == 0.3)     <span class="c"># False — 0.1을 2진수로 정확히 저장 못 해서 오차</span>
+f"{0.1:.20f}"               <span class="c"># 0.10000000000000000555 (오차 확인)</span>
+float(100)                  <span class="c"># 100.0</span>
+int(3.99)                   <span class="c"># 3 — 반올림이 아니라 버림</span></code></pre>
+
+  <h3>불리언과 None (ex3)</h3>
+<pre><code>print(1 == 0, 1 != 0)        <span class="c"># False True</span>
+print("apple" &gt; "banana")    <span class="c"># False (사전식: a &lt; b)</span>
+bool(3), bool(0)             <span class="c"># True False</span>
+bool("hello"), bool(" ")     <span class="c"># True True  ← 공백 한 칸도 빈 문자열이 아님!</span>
+bool([10]), bool([])         <span class="c"># True False</span>
+a = None
+type(a), bool(a)             <span class="c"># &lt;class 'NoneType'&gt; False</span>
+if a is None: print("값이 없습니다")</code></pre>
+
+  <h3>문자열 만들기와 포맷팅 (ex4)</h3>
+<pre><code>print("I'll be back")       <span class="c"># 큰따옴표 안에 작은따옴표 OK</span>
+print('I\'ll be back')      <span class="c"># 같은 따옴표면 \' 로 이스케이프</span>
+multiline = """여러 줄
+문자열"""
+
+def func():
+    """이 함수는 테스트용입니다"""   <span class="c"># docstring</span>
+print(func.__doc__)               <span class="c"># 이 함수는 테스트용입니다</span>
+
+"Hello" + "Python"     <span class="c"># 'HelloPython' 연결</span>
+"Hello" * 3            <span class="c"># 'HelloHelloHello' 반복</span>
+"Hello" + 10           <span class="c"># TypeError → "Hello" + str(10)</span>
+"10" + "2"             <span class="c"># '102' (숫자 덧셈 아님)</span></code></pre>
+  <div class="tbl"><table>
+    <tr><th>f-string</th><th>결과</th><th>뜻</th></tr>
+    <tr><td><code>f"{name.upper()}"</code></td><td><code>PORORO</code></td><td>중괄호 안에 식·메소드 가능</td></tr>
+    <tr><td><code>f"{3.141582:.3f}"</code></td><td><code>3.142</code></td><td>소수점 3자리 (반올림)</td></tr>
+    <tr><td><code>f"{3.141582:.0f}"</code></td><td><code>3</code></td><td>소수점 없이</td></tr>
+    <tr><td><code>f"{123456789:,}"</code></td><td><code>123,456,789</code></td><td>천 단위 쉼표</td></tr>
+    <tr><td><code>f"{123456789:15d}"</code></td><td><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;123456789</code></td><td>폭 15, 숫자는 기본 <b>오른쪽</b> 정렬</td></tr>
+    <tr><td><code>f"{123456789:&lt;15d}"</code></td><td><code>123456789&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</code></td><td><code>&lt;</code> 왼쪽 정렬 (<code>&gt;</code> 오른쪽, <code>^</code> 가운데)</td></tr>
+    <tr><td><code>f"{123456789:015d}"</code></td><td><code>000000123456789</code></td><td>빈자리를 0으로 채움</td></tr>
+  </table></div>
+
+  <h3>문자열 메소드 (ex5)</h3>
+  <p><code>dir(객체)</code>: 그 자료형이 가진 속성·메소드 목록 (<code>dir("a")</code> str, <code>dir(10)</code> int, <code>dir([])</code> list). <code>len()</code>: 문자열 길이, 리스트 요소 개수. <code>len("Hello, Python")</code> → 13 (쉼표·공백 포함)</p>
+<pre><code>a = "Hello, Python"
+a.upper()        <span class="c"># 'HELLO, PYTHON'</span>
+a.lower()        <span class="c"># 'hello, python'</span>
+a.capitalize()   <span class="c"># 'Hello, python'  첫 글자만 대문자 (나머지는 소문자로)</span>
+a.title()        <span class="c"># 'Hello, Python'  단어마다 첫 글자 대문자</span>
+
+"\t  python  \n".strip()   <span class="c"># 'python'  공백문자(\t \n 포함) 제거</span>
+"***python***".lstrip("*") <span class="c"># 'python***'</span>
+"***python***".rstrip("*") <span class="c"># '***python'</span>
+"***python***".strip("*")  <span class="c"># 'python'</span>
+
+s = "Python is fun. I love Python."
+s.find("Python")       <span class="c"># 0  (처음 등장 위치)</span>
+s.find("pororo")       <span class="c"># -1</span>
+s.index("pororo")      <span class="c"># ValueError</span>
+s.count("o")           <span class="c"># 3</span>
+"Python" in s          <span class="c"># True</span>
+s.startswith("Python") <span class="c"># True</span>
+s.endswith("Python.")  <span class="c"># True</span>
+s.replace("Python", "C")     <span class="c"># 전부 치환 → 새 문자열 (원본 그대로)</span>
+s.replace("Python", "C", 1)  <span class="c"># 1개만 치환</span>
+
+"123".isdigit()      <span class="c"># True  숫자만</span>
+"abc".isnumeric()    <span class="c"># False 숫자 판별 (isdigit과 비슷)</span>
+"abc".isalpha()      <span class="c"># True  문자만 ("abc123".isalpha()는 False)</span>
+"abc123".isalnum()   <span class="c"># True  문자+숫자</span>
+" \t\n".isspace()    <span class="c"># True</span>
+"hello".islower(), "HELLO".isupper()   <span class="c"># True True</span>
+
+fruits = "apple,banana,kiwi".split(",")   <span class="c"># ['apple', 'banana', 'kiwi'] (기본값은 공백)</span>
+",".join(fruits)                           <span class="c"># 'apple,banana,kiwi'</span></code></pre>
+  <div class="note"><b>실습</b> <code>"  hello world  ".upper().strip()</code> → <code>"HELLO WORLD"</code> · <code>"@dimigo.hs.kr" in email</code> → 포함 여부 · <code>sentence.count("the")</code> → 2 · <code>data = "   kim   lee   park   choi   "</code> → <code>data.strip().split("   ")</code> → <code>['kim', 'lee', 'park', 'choi']</code> → <code>" ".join(names)</code> → <code>"kim lee park choi"</code> (그냥 <code>data.split()</code>도 공백 여러 칸을 알아서 나눠 줌)</div>
+  <p class="hint">replace는 원본을 바꿀까, 새 문자열을 만들까? → <b>새 문자열</b>을 만든다. 문자열 메소드는 전부 원본을 안 바꾼다.</p>
+
+  <h3>문자열의 3가지 특징 (ex6)</h3>
+  <ol>
+    <li><span class="bl">원본불변</span> → <span class="bl">Immutable</span>: <code>a[0] = "J"</code>는 TypeError. <code>a.upper()</code>, <code>a += " Python"</code>은 <b>새 문자열 객체</b>를 만든다 → <code>id(a)</code>가 바뀜, <code>a is b</code>는 False.</li>
+    <li><span class="bl">반복 가능</span> → <span class="bl">Iterable</span>: <code>for ch in s</code>, <code>list(s)</code> → <code>['P','y','t','h','o','n']</code>, 언패킹 <code>a, b, c, d, e, f = s</code></li>
+    <li><span class="bl">순서</span>가 있다 → <span class="bl">Sequence</span>: 인덱싱·슬라이싱 가능</li>
+  </ol>
+<pre><code>it = iter("Python")   <span class="c"># Iterable에 iter() → Iterator 객체</span>
+next(it)              <span class="c"># 'P' 반환하고 다음 위치로</span>
+next(it)              <span class="c"># 'y'</span>
+
+<span class="c"># 문자열을 반복해서 붙일 때는 += 보다 리스트에 append 후 "".join()이 빠름</span>
+<span class="c"># (+= 는 매번 새 문자열 객체를 생성하기 때문)</span>
+
+a = "Python"
+a[0], type(a[0])   <span class="c"># 'P' &lt;class 'str'&gt; (문자 하나도 str, char 자료형 없음)</span>
+a[len(a) - 1]      <span class="c"># 'n'  == a[-1]  (인덱싱·슬라이싱할 때마다 새 문자열이 생성됨)</span>
+<span class="c"># 슬라이싱 형식 [start:end:step] → start부터 end-1까지</span>
+a[0:]              <span class="c"># 'Python' (끝까지)</span>
+a[::1]             <span class="c"># 'Python'  == a[0:6:1]  step 양수 → 끝까지, 마지막 인덱스 포함</span>
+a[:2]              <span class="c"># 'Py'</span>
+a[2:]              <span class="c"># 'thon'</span>
+a[2:4]             <span class="c"># 'th'</span>
+a[::2]             <span class="c"># 'Pto'</span>
+a[::-1]            <span class="c"># 'nohtyP'  step이 음수면 거꾸로, 처음(0번 인덱스)까지 포함</span>
+a[5:1:-1]          <span class="c"># 'noht'    인덱스 5,4,3,2 (1은 미포함)</span>
+a[0:5:-1]          <span class="c"># ''        step이 음수인데 start &lt; end → 빈 문자열</span>
+a[100]             <span class="c"># IndexError ← 인덱싱은 범위 밖이면 에러</span>
+a[2:100]           <span class="c"># 'thon'     ← 슬라이싱은 에러 안 남</span>
+a[100:200]         <span class="c"># ''</span></code></pre>
+  <div class="note"><b>실습</b> 학번 <code>s = "1301"</code> → 인덱싱 <code>f"{s[0]}학년 {s[1]}반 {s[3]}번"</code> / 슬라이싱 <code>s[0:1]</code>, <code>s[1:2]</code>, <code>s[2:]</code> → 1학년 3반 1번</div>
+</section>
+
+<!-- 02 -->
+<section id="operator">
+  <div class="eyebrow">02_operator</div>
+  <h2>연산자</h2>
+  <div class="tbl"><table>
+    <tr><th>종류</th><th>연산자</th><th>예 (a=10, b=3)</th></tr>
+    <tr><td>산술</td><td><code>+ - * / // % **</code></td><td><code>a/b</code>=3.333… · <code>a//b</code>=3 · <code>a%b</code>=1 · <code>a**b</code>=1000</td></tr>
+    <tr><td>복합 대입</td><td><code>+= -= *= /= //= %=</code></td><td><code>a += 4</code> → 14</td></tr>
+    <tr><td>비교</td><td><code>== != &lt; &lt;= &gt; &gt;=</code></td><td><code>3 == 3.0</code> → True · <code>1 &lt; 2 &lt; 3</code> → True</td></tr>
+    <tr><td>논리</td><td><code>and or not</code></td><td><code>not True</code> → False</td></tr>
+    <tr><td>멤버십</td><td><code>in, not in</code></td><td><code>"a" in "apple"</code>, <code>3 in [1,2,3]</code> → True</td></tr>
+    <tr><td>비트</td><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code></td><td>아래 표</td></tr>
+  </table></div>
+  <ul>
+    <li>파이썬에는 <code>++</code>, <code>--</code>가 <b>없다</b>. <code>a += 1</code>을 쓴다.</li>
+    <li>문자열 비교는 앞 글자부터 하나씩: <code>"apple" &lt; "apble"</code> → 세 번째 글자 p &gt; b 이므로 <b>False</b></li>
+    <li><code>==</code>는 값 비교, <code>is</code>는 같은 객체(id)인지 비교.</li>
+  </ul>
+  <h3>비트 연산 (a=5=0b101, b=3=0b011)</h3>
+  <div class="tbl"><table>
+    <tr><th>식</th><th>결과</th><th>설명</th></tr>
+    <tr><td><code>5 &amp; 3</code></td><td>1</td><td>둘 다 1인 비트 (001)</td></tr>
+    <tr><td><code>5 | 3</code></td><td>7</td><td>하나라도 1 (111)</td></tr>
+    <tr><td><code>5 ^ 3</code></td><td>6</td><td>서로 다르면 1 (110)</td></tr>
+    <tr><td><code>5 &lt;&lt; 3</code></td><td>40</td><td>왼쪽으로 3칸 = ×2³</td></tr>
+    <tr><td><code>40 &gt;&gt; 3</code></td><td>5</td><td>오른쪽으로 3칸 = ÷2³</td></tr>
+    <tr><td><code>~5</code></td><td>-6</td><td>비트 반전 = -(n+1)</td></tr>
+  </table></div>
+  <h3>단락 평가와 삼항 연산자</h3>
+<pre><code>a, b = 10, 0
+if a &gt; 0 or a / b:     <span class="c"># 앞이 True라서 a/b는 실행 안 함 → ZeroDivisionError 없음</span>
+    print("yes")       <span class="c"># yes</span>
+
+max = a if a &gt; b else b                  <span class="c"># C의 a&gt;b ? a : b</span>
+print("짝수" if a % 2 == 0 else "홀수")
+
+a = 85
+print("A" if a &gt;= 90 else "B" if a &gt;= 80 else "C" if a &gt;= 70 else "D")   <span class="c"># B</span></code></pre>
+</section>
+
+<!-- 03 -->
+<section id="control">
+  <div class="eyebrow">03_control</div>
+  <h2>조건문과 반복문</h2>
+<pre><code>score = 85
+if score &gt; 90:      print("A")
+elif score &gt;= 80:   print("B")     <span class="c"># 여기서 끝. 아래는 검사 안 함</span>
+elif score &gt;= 70:   print("C")
+else:               print("D")
+
+match grade:
+    case "A": print("우수")
+    case "B": print("잘함")
+    case _:   print("알수 없음")    <span class="c"># _ = default (C의 switch-default)</span></code></pre>
+
+  <h3>while</h3>
+<pre><code>nums = [1, 3, 5, 7, 9]
+target = 2
+i = 0
+while i &lt; len(nums):
+    if nums[i] == target:
+        print(f"{target} found")
+        break
+    i += 1
+else:                            <span class="c"># break 없이 끝났을 때만 실행</span>
+    print(f"{target} not found") <span class="c"># → 2 not found</span></code></pre>
+  <div class="warn"><b>주의</b> 수업 코드의 홀수 합 예제처럼 <code>i % 2 == 1</code>일 때만 <code>i += 1</code>하고 짝수일 때 <code>continue</code>하면, i=2에서 i가 영원히 안 바뀌어 <b>무한 루프</b>. continue 전에 반복 변수를 먼저 갱신해야 한다.</div>
+<pre><code>i, tot = 1, 0
+while i &lt;= 10:
+    if i % 2 == 1:
+        tot += i
+    i += 1          <span class="c"># if 밖에서 항상 증가</span>
+print(tot)          <span class="c"># 25</span></code></pre>
+
+  <h3>for와 range</h3>
+<pre><code>for i in range(5): print(i, end='')       <span class="c"># 01234</span>
+r = range(5)
+print(r.start, r.stop, r.step)             <span class="c"># 0 5 1</span>
+print(r)                                   <span class="c"># range(0, 5) ← 리스트가 아님</span>
+for i in range(1, 6): print(i, end='')     <span class="c"># 12345</span>
+for i in range(5, 0, -1): print(i, end='') <span class="c"># 54321</span>
+
+sum(range(1, 11))                          <span class="c"># 55</span>
+
+for i in range(1, 10):          <span class="c"># 구구단 (중첩 for)</span>
+    for j in range(1, 10):
+        print(f"{i}x{j}={i*j} ", end='')
+    print()</code></pre>
+  <ul>
+    <li><code>for 변수 in 반복가능객체</code> — C처럼 <code>for(i=0; i&lt;10; i++)</code>가 아님.</li>
+    <li><code>break</code>: 반복 종료 · <code>continue</code>: 이번 차례 건너뛰고 다음 차례로 · 반복문 <code>else</code>: break 없이 끝났을 때만</li>
+    <li><code>len()</code>은 이모지·한글도 한 글자로 센다. 수업 예제 <code>len("hi123123한😊😘(●'◡'●)ಥ_ಥ&lt;3")</code> → 23</li>
+    <li>while은 조건이 참인 동안 반복(횟수 모를 때), for는 반복 가능한 객체를 하나씩 꺼내며 반복(횟수 정해졌을 때).</li>
+  </ul>
+</section>
+
+<!-- 04 -->
+<section id="collection">
+  <div class="eyebrow">04_collection</div>
+  <h2>컬렉션</h2>
+  <p>컬렉션 자료형: <span class="bl">리스트</span>, <span class="bl">튜플</span>, <span class="bl">딕셔너리</span>, <span class="bl">집합</span></p>
+  <div class="tbl"><table>
+    <tr><th></th><th>리스트 <code>[]</code></th><th>튜플 <code>()</code></th><th>딕셔너리 <code>{k:v}</code></th><th>집합 <code>{}</code></th></tr>
+    <tr><td>빈 것 만들기</td><td><code>[]</code>, <code>list()</code></td><td><code>()</code>, <code>tuple()</code></td><td><code>{}</code>, <code>dict()</code></td><td><code>set()</code>만</td></tr>
+    <tr><td>변경</td><td><span class="bl">mutable</span></td><td><span class="bl">immutable</span></td><td>mutable</td><td>mutable</td></tr>
+    <tr><td>반복</td><td><span class="bl">iterable</span></td><td>iterable</td><td>iterable</td><td>iterable</td></tr>
+    <tr><td>인덱싱/슬라이싱</td><td><span class="bl">sequence O</span></td><td>sequence O</td><td><span class="bl">sequence X</span> (키로 조회)</td><td>X (순서 없음)</td></tr>
+    <tr><td>중복</td><td>가능</td><td>가능</td><td><span class="bl">키 중복 불가</span>, 값 가능</td><td><span class="bl">중복 허용 안 함</span></td></tr>
+    <tr><td><code>+</code>, <code>*</code></td><td>O (새 리스트)</td><td>O (새 튜플)</td><td>X TypeError</td><td>X TypeError</td></tr>
+  </table></div>
+  <p>공통 내장 함수: <code>len() sum() max() min() sorted()</code> · <code>sorted()</code>는 무엇을 넣든 <b>리스트</b>를 돌려준다. <code>sorted(a, reverse=True)</code>는 내림차순.</p>
+
+  <h3>리스트 기초 (ex1)</h3>
+<pre><code>a = [1, 3.14, True, "Python"]   <span class="c"># 여러 자료형 섞어도 됨</span>
+list("python")                  <span class="c"># ['p','y','t','h','o','n']</span>
+a[0] = 10                       <span class="c"># 수정 가능, id(a)는 그대로 (같은 객체)</span>
+
+a = [3, 4, 1, 5, 2]
+b = sorted(a)                   <span class="c"># 새 리스트 → id(b) != id(a), a는 그대로</span>
+a + [10, 20]                    <span class="c"># 새 리스트 (원본 그대로)</span>
+a + 10                          <span class="c"># TypeError (리스트 + 정수 불가)</span>
+[1, 2] * 2                      <span class="c"># [1, 2, 1, 2]</span>
+1 in a                          <span class="c"># True</span></code></pre>
+
+  <h3>리스트 메소드 (ex2)</h3>
+<pre><code>langs = ["c", "c++", "java", "python"]
+langs.append("go")        <span class="c"># ['c','c++','java','python','go']</span>
+langs.insert(2, "c#")     <span class="c"># ['c','c++','c#','java','python','go']</span>
+langs[3] = "javascript"   <span class="c"># ['c','c++','c#','javascript','python','go']</span>
+langs.remove("c++")       <span class="c"># 값으로 삭제 (첫 번째 것만)</span>
+langs.pop(1)              <span class="c"># 인덱스 1 삭제 후 그 값 반환</span>
+langs.pop()               <span class="c"># 인덱스 생략 → 마지막 삭제</span>
+langs.index("python")     <span class="c"># 위치</span>
+langs.reverse()           <span class="c"># 원본 뒤집기</span>
+langs.sort()              <span class="c"># 오름차순, 원본 변경, 반환값 None</span>
+langs.sort(reverse=True)  <span class="c"># 내림차순</span>
+langs.clear()             <span class="c"># []</span>
+
+a = [1, 2]; a.append([3, 4])   <span class="c"># [1, 2, [3, 4]]  → 통째로 1개</span>
+a = [1, 2]; a.extend([3, 4])   <span class="c"># [1, 2, 3, 4]    → 펼쳐서 추가</span></code></pre>
+  <h3>얕은 복사 vs 깊은 복사</h3>
+<pre><code>ori = [[1, 2], [3, 4]]
+result = ori.copy()          <span class="c"># 얕은 복사: 바깥 리스트만 새로, 안쪽 리스트는 공유</span>
+result[0].append(100)
+print(ori)                   <span class="c"># [[1, 2, 100], [3, 4]]  ← 원본도 바뀜!</span>
+
+import copy
+result2 = copy.deepcopy(ori) <span class="c"># 깊은 복사: 안쪽까지 전부 새로</span>
+result2[0].append(999)       <span class="c"># 원본은 그대로</span></code></pre>
+  <h3>중첩 리스트, 언패킹, zip</h3>
+<pre><code>nested = [1, ["a", ["x", "y"], "b"], 2]
+nested[1][1][0]      <span class="c"># 'x'</span>
+nested[1][2]         <span class="c"># 'b'</span>
+
+num = [1, 2, 3, 4]
+print(*num)          <span class="c"># 1 2 3 4  (풀어서 전달)</span>
+a, b, c, d = num
+a, *b, c = num       <span class="c"># a=1, b=[2, 3] (리스트!), c=4</span>
+print(*num, *[5, 6]) <span class="c"># 1 2 3 4 5 6</span>
+
+subjects = ["국어", "수학", "영어"]
+scores = [80, 90, 95]
+print(zip(subjects, scores))         <span class="c"># &lt;zip object ...&gt; ← 바로는 안 보임</span>
+list(zip(subjects, scores))          <span class="c"># [('국어', 80), ('수학', 90), ('영어', 95)]</span>
+for sub, score in zip(subjects, scores):
+    print(sub, score)
+a, b, c = zip(subjects, scores)      <span class="c"># a=('국어', 80), b=('수학', 90), c=('영어', 95)</span>
+list(zip([1, 2, 3], ["a", "b"]))     <span class="c"># [(1,'a'), (2,'b')]  ← 짧은 쪽에 맞춰 끝남</span></code></pre>
+  <div class="warn"><b>함정</b> 수업 코드는 <code>for subjects, score in zip(subjects, scores)</code>처럼 반복 변수 이름을 리스트 이름과 똑같이 써서, 반복이 끝나면 <code>subjects</code>가 <code>'영어'</code>(문자열)로 덮어써져요. 그 뒤 <code>list(zip(subjects, scores))</code>는 <code>[('영', 80), ('어', 90)]</code>이 됩니다. 반복 변수는 다른 이름으로.</div>
+  <h3>리스트 컴프리헨션</h3>
+<pre><code>[x**2 for x in range(1, 11)]                     <span class="c"># 1~10 제곱</span>
+[x**2 for x in range(1, 11) if x % 2 == 0]       <span class="c"># 뒤 if = 필터 → [4, 16, 36, 64, 100]</span>
+["짝" if x % 2 == 0 else "홀" for x in range(1, 11)]  <span class="c"># 앞 if-else = 값 선택</span>
+names = ["pororo", "crong", "poby", "eddy"]
+[len(n) for n in names]                          <span class="c"># [6, 5, 4, 4] 각 이름의 길이</span>
+[n for n in names if len(n) &gt;= 5]               <span class="c"># ['pororo', 'crong'] 길이 5 이상인 이름</span>
+[len(n) for n in names if len(n) &gt;= 5]          <span class="c"># [6, 5] (수업 코드 — 이름이 아니라 길이가 나옴)</span>
+
+scores = [85, 42, 73, 55, 90, 68, 35, 100]
+[s for s in scores if s &gt;= 60]                   <span class="c"># [85, 73, 90, 68, 100]</span>
+["합격" if s &gt;= 60 else "불합격" for s in scores]
+sum([i for i in range(1, 100) if i % 3 == 0 or i % 5 == 0])   <span class="c"># 2318</span>
+[w for w in ["apple", "banana", "kiwi", "mango"] if "n" in w] <span class="c"># ['banana', 'mango']</span>
+
+<span class="c"># 세 학생 3과목 점수표 → 과목별 평균 (2차원 리스트: scores[학생][과목])</span>
+scores = [[90, 80, 70], [100, 90, 80], [80, 70, 60]]
+[(scores[0][i] + scores[1][i] + scores[2][i]) / 3 for i in range(3)]   <span class="c"># [90.0, 80.0, 70.0]</span>
+[sum(row[i] for row in scores) / len(scores) for i in range(3)]       <span class="c"># 같은 결과</span></code></pre>
+  <p>만드는 과정 비교: <code>result = []</code> + for + <code>append(i * i)</code> 를 한 줄로 쓴 것이 컴프리헨션. 짝수만은 <code>range(2, 11, 2)</code>로도 가능.</p>
+  <div class="warn"><b>함정</b> <code>round()</code>는 은행가 반올림(짝수 쪽으로): <code>round(0.5)</code>=0, <code>round(1.5)</code>=2, <code>round(2.5)</code>=<b>2</b>, <code>round(3.5)</code>=4</div>
+
+  <h3>튜플 (ex3, ex4)</h3>
+<pre><code>t = (1, 3.14, True, "python")
+t = 1, 3.14, True, "python"   <span class="c"># 괄호 없어도 튜플 (패킹)</span>
+a = 1     <span class="c"># int</span>
+b = 1,    <span class="c"># tuple (1,) ← 쉼표가 핵심. (1)은 그냥 int</span>
+
+t[0] = 10            <span class="c"># TypeError (변경 불가)</span>
+t = (1, [2, 3])
+t[1].append(4)       <span class="c"># (1, [2, 3, 4]) ← 안에 든 리스트는 바꿀 수 있음</span>
+
+t = (10, 20, 30, 40)
+t[0], t[-1]          <span class="c"># 10 40</span>
+t[0:2], t[1:3]       <span class="c"># (10, 20) (20, 30)</span>
+t[::-1]              <span class="c"># (40, 30, 20, 10)</span>
+for i, data in enumerate(t): print(i, data)   <span class="c"># 0 10 / 1 20 ...</span>
+sorted((3, 4, 1))    <span class="c"># [1, 3, 4] ← 튜플을 넣어도 결과는 리스트</span>
+(3, 4) + (10, 20)    <span class="c"># 새 튜플</span>
+(1, 2) * 2           <span class="c"># (1, 2, 1, 2)</span>
+<span class="c"># append, extend 같은 원본 바꾸는 메소드가 없음 → count(), index()만</span>
+t = (1, 1, 2, 2, 2)
+t.count(1), t.index(2)   <span class="c"># 2 2</span>
+list(t), tuple([1, 2])   <span class="c"># 서로 변환</span>
+a, *b, c = (1, 2, 3, 4)  <span class="c"># b = [2, 3] (튜플을 풀어도 *변수는 리스트)</span>
+(*t, *t2)                <span class="c"># 두 튜플 합치기</span>
+tuple(zip(subjects, scores, strict=True))   <span class="c"># 길이가 다르면 에러</span></code></pre>
+  <h3>튜플 컴프리헨션은 없다 → 제너레이터</h3>
+<pre><code>gen = (x for x in range(1, 11))   <span class="c"># 튜플 아님! generator 객체</span>
+next(gen), next(gen)              <span class="c"># 1 2</span>
+for i in gen: print(i, end=" ")   <span class="c"># 3 4 ... 10 (남은 것만)</span>
+for i in gen: print(i, end=" ")   <span class="c"># 아무것도 안 나옴 — 한 번 순회하면 소진</span>
+
+a = [x for x in range(1, 11)]
+b = (x for x in range(1, 11))
+sum(a), sum(a)        <span class="c"># 55 55</span>
+sum(b), sum(b)        <span class="c"># 55 0  ← 두 번째는 이미 소진</span>
+
+tuple(i ** 2 for i in range(1, 11))       <span class="c"># 튜플 만들기 (인자 1개면 괄호 생략)</span>
+tuple(a + b for a, b in zip((1,2,3), (10,20,30)))   <span class="c"># (11, 22, 33)</span>
+
+days = ("일","월","화","수","목","금","토")
+hours = (2, 3, 1, 4, 5, 2, 6)
+sum(hours[1:6])                  <span class="c"># 15  월~금 총 학습시간 (sum(hours)는 일~토 전체 = 23)</span>
+max(hours)                       <span class="c"># 6</span>
+days[hours.index(max(hours))]    <span class="c"># '토' 가장 많이 공부한 요일</span>
+scores = (90, 85, 78, 92, 88, 76)
+f"max 점수: {max(scores)}점, min 점수: {min(scores)}점"   <span class="c"># max 92, min 76</span>
+
+stocks = (("사과", 1000, 5), ("바나나", 2000, 3), ("체리", 5000, 2))   <span class="c"># (이름, 가격, 개수)</span>
+sum(price * cnt for name, price, cnt in stocks)                         <span class="c"># 21000 총 재고 금액</span></code></pre>
+
+  <h3>딕셔너리 기초 (ex5)</h3>
+<pre><code>d = {"id": 1516, "name": "이경원", "age": 17}
+d["name"]                 <span class="c"># '이경원'</span>
+d["phone"]                <span class="c"># KeyError</span>
+if "phone" in d: ...      <span class="c"># 에러 피하기 1</span>
+d.get("phone")            <span class="c"># None  — 에러 피하기 2</span>
+d.get("phone", "전화없음") <span class="c"># '전화없음'</span>
+
+d["age"] += 1             <span class="c"># 수정</span>
+d["phone"] = "123-4567"   <span class="c"># 없는 키 → 추가</span>
+del d["phone"]            <span class="c"># 삭제</span>
+d[0] = 1502               <span class="c"># 인덱싱이 아님! 키 0이 새로 추가됨</span>
+
+for key in d: print(key, d[key])        <span class="c"># 그냥 for는 키 순회</span>
+for value in d.values(): ...
+for key, value in d.items(): ...</code></pre>
+  <ul>
+    <li>키로 가능: immutable 타입(숫자, 불리언, 문자열, 튜플) → <b>hashable</b>. <code>d[3.14]</code>, <code>d[(1, 2)]</code> OK</li>
+    <li>키로 불가: mutable 타입(리스트, 딕셔너리, 집합) → <b>unhashable</b>. <code>d[[1, 2]]</code>는 TypeError</li>
+    <li>이유: 딕셔너리는 <code>hash(key)</code>로 해시 테이블의 버킷 위치를 정해 저장한다. 키 내용이 바뀌면 hash값이 달라져서 원래 데이터를 찾을 수 없게 된다.</li>
+  </ul>
+<pre><code>d = {"kor": 90, "mat": 85, "eng": 80}
+len(d), sum(d.values())          <span class="c"># 3 255</span>
+min(d), min(d.values())          <span class="c"># 'eng' 80   ← min(d)는 키 중 최소 (사전순)</span>
+sorted(d)                        <span class="c"># ['eng', 'kor', 'mat'] 키만 정렬된 리스트</span>
+dict(sorted(d.items()))          <span class="c"># 키 기준 정렬된 딕셔너리</span>
+def key(x): return x[1]          <span class="c"># 정렬 기준 함수: (키, 값) 튜플에서 값을 꺼냄</span>
+dict(sorted(d.items(), key=key))                         <span class="c"># 값 기준 오름차순 {'eng':80, 'mat':85, 'kor':90}</span>
+dict(sorted(d.items(), key=lambda x: x[1]))               <span class="c"># 같은 것을 lambda로</span>
+dict(sorted(d.items(), key=lambda x: x[1], reverse=True)) <span class="c"># 값 기준 내림차순</span>
+d + d2, d * 2                    <span class="c"># 둘 다 TypeError</span>
+"kor" in d                       <span class="c"># True  (키 검사)</span>
+80 in d                          <span class="c"># False (값은 in d.values())</span></code></pre>
+
+  <h3>딕셔너리 심화 (ex6)</h3>
+<pre><code>d = {"name": "뽀로로", "age": 5}
+d2 = {"age": 23, "city": "일산"}
+d.update(d2)           <span class="c"># {'name':'뽀로로', 'age':23, 'city':'일산'} 같은 키는 덮어씀</span>
+d2.pop("city")         <span class="c"># '일산' 반환하고 삭제</span>
+
+d = {"kor": 90, "mat": 85, "eng": 80, "prog": 100}
+print(*d)              <span class="c"># kor mat eng prog  (키)</span>
+print(*d.values())     <span class="c"># 90 85 80 100</span>
+print(*d.items())      <span class="c"># ('kor', 90) ('mat', 85) ...</span>
+a, *b, c = d           <span class="c"># 키로 언패킹: a='kor', b=['mat','eng'], c='prog'</span>
+{**d}                  <span class="c"># 딕셔너리 복사/합치기 {**d, **d2}</span>
+list(d)                <span class="c"># 키 리스트</span>
+dict(zip(keys, values))   <span class="c"># 두 리스트 → 딕셔너리</span>
+
+{i: i ** 2 for i in range(1, 11, 2)}     <span class="c"># {1:1, 3:9, 5:25, 7:49, 9:81}</span>
+{i: i ** 2 for i in range(1, 11)}        <span class="c"># {1:1, 2:4, ..., 10:100}</span>
+{v: k for k, v in result.items()}        <span class="c"># 키와 값 바꾸기 {1:1, 9:3, 25:5, 49:7, 81:9}</span>
+
+scores = {"국어": 90, "영어": 85, "수학": 95, "과학": 90}
+{k: v for k, v in scores.items() if v &gt;= 90}   <span class="c"># {'국어':90, '수학':95, '과학':90}  90 이상만</span>
+{v: k for k, v in scores.items() if v &gt;= 90}   <span class="c"># {90:'과학', 95:'수학'} ← 수업 코드. 값이 키가 되면서</span>
+                                               <span class="c">#   90이 겹쳐 '국어'가 '과학'으로 덮어써짐!</span>
+
+scores = {"국어": 85, "영어": 50, "수학": 95, "과학": 40, "사회": 72}
+{k: "합격" for k, v in scores.items() if v &gt;= 60}   <span class="c"># {'국어':'합격', '수학':'합격', '사회':'합격'}</span>
+
+subjects = ["국어", "영어", "수학"]; grades = [90, 80, 100]
+{subjects[i]: grades[i] for i in range(3)}   <span class="c"># {'국어':90, '영어':80, '수학':100}</span>
+dict(zip(subjects, grades))                  <span class="c"># 같은 결과</span></code></pre>
+<pre><code><span class="c"># 단어 개수 세기 — 3가지 방법</span>
+words = ["apple", "banana", "apple", "cherry", "banana", "apple"]
+count = {}
+for w in words:
+    count[w] = count.get(w, 0) + 1        <span class="c"># get 기본값 활용</span>
+count = {w: words.count(w) for w in words}
+from collections import Counter
+Counter(words)                            <span class="c"># Counter({'apple': 3, 'banana': 2, 'cherry': 1})</span>
+
+<span class="c"># 단어 개수 세기 — if/else로</span>
+result = {}
+for w in words:
+    if w not in result: result[w] = 1
+    else:               result[w] += 1
+
+<span class="c"># 재고 합치기: 있는 상품은 합산, 새 상품은 추가</span>
+stock = {"연필": 10, "지우개": 5, "노트": 3}
+incoming = {"지우개": 4, "노트": 7, "볼펜": 12}
+for item, qty in incoming.items():
+    if item in stock: stock[item] += qty
+    else:             stock[item] = qty
+<span class="c"># 또는 stock[item] = stock.get(item, 0) + qty</span>
+<span class="c"># 또는 stock.update({item: stock.get(item, 0) + qty for item, qty in incoming.items()})</span>
+<span class="c"># → {'연필': 10, '지우개': 9, '노트': 10, '볼펜': 12}</span></code></pre>
+
+  <h3>집합 (ex7, ex8)</h3>
+<pre><code>a = {3, 3, 3, 2, 2, 1}    <span class="c"># {1, 2, 3} 중복 자동 제거</span>
+a.add(4)                  <span class="c"># 하나 추가</span>
+a.update({3, 4, 5})       <span class="c"># 여러 개 추가</span>
+a.remove(3)               <span class="c"># 없으면 KeyError</span>
+a.discard(100)            <span class="c"># 없어도 에러 없음</span>
+a[0]                      <span class="c"># TypeError (순서 없음)</span>
+for i in a: print(i)      <span class="c"># 반복은 가능 (순서는 보장 X)</span>
+s = {10, 10, 20, 20, 30}
+len(s), sum(s), sorted(s) <span class="c"># 3 60 [10, 20, 30]  sorted 결과는 리스트</span>
+10 in s                   <span class="c"># True</span>
+s + s2, s * 2             <span class="c"># TypeError → s.union(s2) 사용</span>
+s.union(s2)               <span class="c"># 새 집합 반환 (원본 그대로)</span>
+s.update(s2)              <span class="c"># 원본에 합침 (반환값 None) → 결과 내용은 union과 같음</span>
+a.union                   <span class="c"># 괄호 없으면 실행이 아니라 메소드 자체가 출력됨 &lt;built-in method ...&gt;</span>
+
+a = {1, 2, 3, 4}; b = {3, 4, 5, 6}
+a | b    <span class="c"># {1, 2, 3, 4, 5, 6}  a.union(b)</span>
+a &amp; b    <span class="c"># {3, 4}              a.intersection(b)</span>
+a - b    <span class="c"># {1, 2}              a.difference(b)</span>
+b - a    <span class="c"># {5, 6}  ← 차집합은 순서에 따라 다름</span>
+a ^ b    <span class="c"># {1, 2, 5, 6}        a.symmetric_difference(b) 한쪽에만 있는 것</span>
+{1, 2}.issubset({1, 2, 3, 4})     <span class="c"># True 부분집합</span>
+{1, 2, 3, 4}.issuperset({1, 2})   <span class="c"># True 상위집합</span>
+
+set([1, 2, 2, 3, 3, 3])   <span class="c"># {1, 2, 3} 리스트 중복 제거</span>
+set((3, 3, 4, 4, 4, 5))   <span class="c"># {3, 4, 5}</span>
+list(s), tuple(s)         <span class="c"># 집합 → 리스트/튜플 (순서 보장 X)</span>
+print(*s)                 <span class="c"># 집합 언패킹: 원소들을 풀어서 출력</span>
+a, *b, c = s              <span class="c"># 언패킹도 가능 (어떤 값이 a에 갈지는 보장 X)</span></code></pre>
+  <div class="note"><b>실습</b> 두 수업 다 듣는 학생 <code>python_class &amp; c_class</code> · 파이썬만 <code>python_class - c_class</code> · 하나라도 <code>python_class | c_class</code></div>
+</section>
+
+<!-- 05 -->
+<section id="function">
+  <div class="eyebrow">05_function</div>
+  <h2>함수</h2>
+  <h3>기본, 튜플 리턴, 기본값, 키워드 인자 (ex1)</h3>
+<pre><code>def add(a, b):
+    """ a + b 결과를 반환한다 """
+    return a + b
+
+add(3, 4)               <span class="c"># 7</span>
+add("hello", "world!")  <span class="c"># 'helloworld!'  자료형을 안 정해서 + 되는 건 다 됨</span>
+add([1, 2], [3, 4])     <span class="c"># [1, 2, 3, 4]</span>
+add.__doc__             <span class="c"># ' a + b 결과를 반환한다 '</span>
+
+def add_sub(a, b):
+    return a + b, a - b
+print(add_sub(5, 3))    <span class="c"># (8, 2)  튜플</span>
+print(*add_sub(5, 3))   <span class="c"># 8 2</span>
+x, y = add_sub(5, 3)
+
+def sub(a=0, b=0):      <span class="c"># 디폴트 매개변수</span>
+    return a - b
+sub(), sub(5), sub(5, 10)     <span class="c"># 0 5 -5</span>
+sub(b=10, a=5)                <span class="c"># -5  키워드 인자는 순서 바꿔도 됨</span>
+
+def introduce(name, hobby, place="안산"): ...
+<span class="c"># def f(place="안산", name): ← SyntaxError. 기본값 매개변수는 일반 매개변수 뒤에</span></code></pre>
+  <h3>가변 인자</h3>
+<pre><code>def add_all(*args):
+    print(args)          <span class="c"># (1, 2, 3)  튜플로 모임</span>
+    return sum(args)
+add_all(1, 2, 3)
+add_all(*[1, 2, 3])      <span class="c"># 리스트를 풀어서 전달</span>
+
+def introduce2(**kwargs):
+    print(kwargs)        <span class="c"># {'name': '크롱', 'age': 4, 'kind': '공룡'}  딕셔너리로 모임</span>
+introduce2(name="크롱", age=4, kind="공룡")
+introduce2(**d)          <span class="c"># 딕셔너리를 풀어서 전달</span>
+
+def pocket_money(*args, **kwargs):           <span class="c"># 둘 다 쓰기</span>
+    return sum(args) + sum(kwargs.values())
+pocket_money(500, 100, 200, dad=10000, mom=5000)   <span class="c"># 15800</span></code></pre>
+  <ul>
+    <li>선언 순서: <code>def f(일반, 기본값=1, *args, **kwargs)</code> · 호출 순서: 위치 인자 먼저, 키워드 인자 나중</li>
+    <li><b>매개변수</b>는 정의에 쓰는 이름, <b>인자</b>는 호출할 때 넣는 값. <code>return</code> 없으면 <code>None</code>.</li>
+  </ul>
+<pre><code><span class="c"># 실습: 최소, 최대, 합계, 평균 튜플 리턴</span>
+def num_info(*args):
+    return min(args), max(args), sum(args), sum(args) / len(args)
+num_info(4, 8, 1, 9, 3)       <span class="c"># (1, 9, 25, 5.0)</span>
+
+<span class="c"># 실습: 이름 + 키워드 가변 인자로 문자열 만들기</span>
+def introduce(name, **kwargs):
+    return name + " / " + " / ".join(f"{k}: {v}" for k, v in kwargs.items())
+introduce("카리나", age=26, team="에스파")   <span class="c"># 카리나 / age: 26 / team: 에스파</span></code></pre>
+
+  <h3>지역변수와 전역변수 (ex2)</h3>
+<pre><code>a = 1
+def func():
+    global a      <span class="c"># 없으면 a = 10은 새 지역변수가 됨</span>
+    a = 10
+func()
+print(a)          <span class="c"># 10</span></code></pre>
+  <p>함수 안에서 만든 변수는 지역변수(밖에서 못 씀). 전역변수는 함수 안에서 <b>읽기만</b> 가능, 바꾸려면 <code>global</code>.</p>
+
+  <h3>인자 전달 방식</h3>
+  <div class="tbl"><table>
+    <tr><th>방식</th><th>설명</th></tr>
+    <tr><td>call-by-value</td><td>값 자체를 복사해서 전달. 함수 안에서 바꿔도 원본 불변</td></tr>
+    <tr><td>call-by-reference</td><td>주소를 전달. 함수 안에서 바꾸면 원본 변경</td></tr>
+    <tr><td><b>call-by-assignment</b> (파이썬)</td><td>객체 참조를 전달. immutable이면 value처럼, mutable이면 reference처럼 동작. mutable이라도 <b>재할당</b>하면 연결이 끊김</td></tr>
+  </table></div>
+<pre><code>def swap(a, b):
+    a, b = b, a
+a, b = 1, 2
+swap(a, b); print(a, b)    <span class="c"># 1 2  ← 안 바뀜 (정수는 immutable)</span>
+
+def append_item(num): num.append(2)
+num = [1]
+append_item(num); print(num)   <span class="c"># [1, 2]  ← 바뀜 (리스트 내용 수정)</span>
+
+def swap2(num): num[0], num[1] = num[1], num[0]
+swap2(num); print(num)         <span class="c"># [2, 1]  ← 바뀜</span>
+
+def assign(num): num = [10]
+assign(num); print(num)        <span class="c"># [2, 1]  ← 안 바뀜 (재할당은 새 객체)</span></code></pre>
+
+  <h3>재귀함수와 람다</h3>
+<pre><code>def factorial(n):            <span class="c"># 1, 1, 2, 6, 24, 120 ...</span>
+    if n &lt;= 1:
+        return 1             <span class="c"># 종료 조건 필수</span>
+    return n * factorial(n - 1)
+factorial(5)                 <span class="c"># 120</span>
+
+def fibo(n):                 <span class="c"># 0, 1, 1, 2, 3, 5, 8 ...</span>
+    if n &lt;= 1:
+        return n
+    return fibo(n - 1) + fibo(n - 2)
+fibo(5)                      <span class="c"># 5</span>
+
+def countdown(n):            <span class="c"># 실습: 5 4 3 2 1 로켓 발사</span>
+    if n &lt;= 0:
+        print("로켓 발사"); return
+    print(n)
+    countdown(n - 1)
+
+add = lambda a, b: a + b     <span class="c"># lambda 매개변수: 표현식 (이름 없는 한 줄 함수)</span>
+sorted(students, key=lambda s: s["name"])    <span class="c"># 이름순</span>
+sorted(students, key=lambda s: s["score"])   <span class="c"># 점수순</span></code></pre>
+</section>
+
+<!-- 06 -->
+<section id="module">
+  <div class="eyebrow">06_module</div>
+  <h2>모듈과 패키지</h2>
+  <ul>
+    <li><b>모듈</b>: 자주 쓰는 기능(함수, 클래스, 변수)을 모아 놓은 <b>파이썬 파일 한 개</b></li>
+    <li><b>패키지</b>: 여러 모듈을 <b>디렉터리 단위</b>로 묶은 것. 패키지 → 모듈 → 함수/클래스/변수</li>
+    <li>종류: ① 표준 라이브러리(파이썬 제공) ② 써드 파티(외부 배포, pypi.org) ③ 사용자 정의</li>
+  </ul>
+<pre><code>import math               <span class="c"># math.pi, math.sqrt(16) → 4.0</span>
+import math as m          <span class="c"># 별칭: m.sqrt(16)</span>
+from math import pi, sqrt <span class="c"># 모듈명 없이 sqrt(16)</span>
+dir(math)                 <span class="c"># 모듈 안의 이름 목록</span>
+
+import sys
+sys.version               <span class="c"># 파이썬 버전</span>
+sys.platform              <span class="c"># 운영체제 ('win32')</span>
+sys.path                  <span class="c"># 라이브러리 검색 디렉토리 목록</span></code></pre>
+  <ul>
+    <li>표준 라이브러리 위치: <code>...\Python314\Lib</code> · 써드 파티 위치: <code>...\Python314\Lib\site-packages</code></li>
+    <li>써드 파티: <code>pip list</code>(목록), <code>pip install 패키지명</code>(설치)</li>
+  </ul>
+<pre><code>import requests                    <span class="c"># HTTP 요청용 써드 파티 모듈</span>
+response = requests.get("https://httpbin.org/get", params={"user_id": 123})
+response.status_code               <span class="c"># 200</span>
+type(response.text)                <span class="c"># str (JSON 형식 문자열)</span>
+response.url                       <span class="c"># https://httpbin.org/get?user_id=123 (params가 붙은 주소)</span>
+d = response.json()                <span class="c"># JSON 문자열 → 파이썬 dict</span>
+type(d)                            <span class="c"># &lt;class 'dict'&gt;</span>
+d["args"]["user_id"]               <span class="c"># '123' ← URL로 가서 문자열이 됨</span>
+d["headers"]["Host"]               <span class="c"># 'httpbin.org'</span></code></pre>
+  <ul>
+    <li><b>직렬화</b>: 메모리의 객체 → 저장·전송 가능한 형태 / <b>역직렬화</b>: 저장·전송받은 데이터 → 원래 객체. 방식: XML, JSON, YAML</li>
+  </ul>
+  <h3>사용자 정의 모듈과 __name__</h3>
+<pre><code><span class="c"># mymath.py</span>
+print("start:", __name__)    <span class="c"># 직접 실행: start: __main__ / import: start: mymath</span>
+PI = 3.14
+def add(a, b): return a + b
+print(PI)                    <span class="c"># 최상위 코드 → import할 때도 실행됨</span>
+print(add(10, 20))
+
+if __name__ == "__main__":   <span class="c"># 직접 실행할 때만 실행 (import할 때는 실행 안 됨)</span>
+    print(add(10, 20))
+
+<span class="c"># ex1.py</span>
+import mymath                <span class="c"># mymath.py의 최상위 코드가 한 번 실행됨</span>
+from mymath import PI, add
+mymath.add(20, 30), add(30, 40)</code></pre>
+  <div class="warn"><b>출력 순서</b> ex1.py에서 <code>import mymath</code>하면 mymath.py의 최상위 코드가 실행되어 <code>start: mymath</code> → <code>3.14</code> → <code>30</code>이 먼저 찍힌다. if문 안은 실행 안 됨. 바로 다음 <code>from mymath import ...</code>는 이미 불러온 모듈을 재사용해서 <b>다시 실행하지 않는다</b>. mymath.py를 직접 실행하면 <code>start: __main__</code> → 3.14 → 30 → 3.14 → 30.</div>
+  <ul>
+    <li><code>__pycache__</code>: 실행 속도를 높이려고 컴파일된 <b>바이트코드(.pyc)</b>를 저장하는 폴더. 모듈을 <b>import할 때만</b> 생성됨 (직접 실행한 파일은 저장 안 함).</li>
+    <li>실행 과정: ① CPython 컴파일러가 소스를 바이트코드(.pyc)로 컴파일 ② 파이썬 가상 머신(PVM)이 실행 ③ 다음엔 .pyc 바로 실행 ④ 모듈이 바뀌면 .pyc 재생성</li>
+  </ul>
+  <h3>패키지와 __init__.py</h3>
+<pre><code>from mypackage import mymath            <span class="c"># from 패키지명 import 모듈명</span>
+from mypackage.mymath import PI, add    <span class="c"># from 패키지명.모듈명 import 함수명</span>
+
+<span class="c"># mypackage/__init__.py</span>
+print("__init__")                <span class="c"># 1. 패키지 import 시 실행되는 초기화 코드</span>
+VERSION = "1.0.0"                <span class="c"># 2. 메타데이터 (버전, 작성자)</span>
+from .mymath import add          <span class="c"># 3. re-export (점 = 상대 임포트)</span>
+<span class="c"># from mypackage.mymath import add   ← 절대 임포트</span>
+
+import mypackage as m
+m.add(100, 200)                  <span class="c"># 300  re-export 덕분에 세부 모듈 경로 몰라도 됨</span></code></pre>
+  <ul>
+    <li>패키지를 처음 import하면 <code>__init__.py</code>가 먼저 실행되어 <code>__init__</code>이 출력되고, 그 안의 <code>from .mymath import add</code> 때문에 mymath.py도 실행된다(<code>start: mypackage.mymath</code>).</li>
+    <li>re-export 예: <code>requests.get()</code>은 실제로는 <code>requests/api.py</code> 안에 있지만, requests의 <code>__init__.py</code>가 re-export해서 <code>requests.get</code>으로 바로 쓸 수 있다.</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="class">
+  <div class="eyebrow">07_class</div>
+  <h2>클래스와 객체지향</h2>
+  <h3>왜 객체지향? (ex1)</h3>
+  <p>데이터와 기능을 따로 관리하면: 데이터 구조가 바뀔 때 모든 함수를 고쳐야 해서 <span class="bl">유지보수</span>가 어렵고, 어디서나 데이터에 접근해 <span class="bl">데이터 무결성</span>이 깨지고, <span class="bl">코드 재사용성</span>과 <span class="bl">확장성</span>이 떨어진다.</p>
+  <p><span class="bl">객체지향</span> 프로그래밍(OOP): 관련된 <span class="bl">데이터</span>와 <span class="bl">기능</span>을 <span class="bl">객체</span>라는 독립된 단위로 묶어, 객체들의 상호작용으로 프로그램을 구성하는 패러다임.</p>
+  <p>구조체는 데이터만 묶고 함수는 따로 / 클래스는 데이터(속성) + 함수(메소드)를 한 곳에 묶음.</p>
+  <div class="tbl"><table>
+    <tr><th>용어</th><th>뜻</th><th>예</th></tr>
+    <tr><td><span class="bl">class</span></td><td>객체를 만들기 위한 <span class="bl">설계도</span>. 데이터를 담는 실체가 아니라 틀</td><td>붕어빵 틀</td></tr>
+    <tr><td><span class="bl">객체, object</span></td><td>클래스로 만들어진 <span class="bl">실체</span>(= 인스턴스). 여러 개 만들 수 있고 서로 독립적</td><td>붕어빵</td></tr>
+    <tr><td><span class="bl">속성, attribute</span></td><td>객체가 가진 <span class="bl">데이터</span></td><td>이름, 나이, 키</td></tr>
+    <tr><td><span class="bl">메소드</span></td><td>객체가 할 수 있는 <span class="bl">기능</span></td><td>먹기, 공부하기</td></tr>
+  </table></div>
+<pre><code>class Dog:          <span class="c"># 클래스 이름은 첫 글자 대문자 (CamelCase)</span>
+    pass
+
+d1 = Dog()          <span class="c"># 객체 생성: 클래스명()</span>
+d2 = Dog()
+d1 is d2            <span class="c"># False — id가 다른 별개 객체</span>
+isinstance(d1, Dog) <span class="c"># True</span>
+type(10), isinstance(10, int)   <span class="c"># &lt;class 'int'&gt; True ← 기본 자료형도 클래스</span>
+print(d1)           <span class="c"># &lt;__main__.Dog object at 0x...&gt;  (메모리 주소)</span>
+d1.name = "뽀삐"    <span class="c"># 빈 객체에 속성 추가 (가능하지만 비권장) → 그래서 생성자 사용</span>
+
+class Dog:
+    def __init__(self):
+        print("생성자 호출")
+d1 = Dog()          <span class="c"># "생성자 호출" 출력 — 직접 부르지 않아도 자동 실행</span></code></pre>
+
+  <h3>생성자, self, 인스턴스 변수</h3>
+  <ul>
+    <li>생성자: 객체가 생성될 때 <span class="bl">자동으로 호출</span>되는 메소드. 이름은 반드시 <span class="bl"><code>__init__</code></span>. 속성의 <span class="bl">초기값</span> 설정.</li>
+    <li><code>self</code>: 메소드를 호출한 <span class="bl">객체 자기 자신</span> (관례적 이름). 모든 인스턴스 메소드의 첫 번째 매개변수는 <span class="bl"><code>self</code></span>. 호출할 때는 넣지 않는다.</li>
+    <li>인스턴스 변수: 각 객체가 따로 가지는 변수. 클래스 안에서는 <code>self.변수명</code>, 밖에서는 <code>객체명.변수명</code>. 반드시 <span class="bl">객체</span>를 생성한 후 사용 가능.</li>
+  </ul>
+<pre><code>class Dog:
+    def __init__(self, name, age=1):
+        self.name = name
+        if age &lt; 0:          <span class="c"># 생성자에서 값 검사도 가능</span>
+            self.age = 0
+        else:
+            self.age = age
+    def bark(self):
+        print(f"{self.name} 멍멍")
+
+    def introduce(self):     <span class="c"># 인스턴스 메소드 안에서 인스턴스 변수 사용</span>
+        print(f"저는 {self.age}살 {self.name}입니다.")
+
+d1 = Dog("뽀삐", 6)
+d2 = Dog("니타")             <span class="c"># age 생략 → 1</span>
+Dog("초코", -3).age          <span class="c"># 0  (음수는 0으로 보정)</span>
+d2.bark()                    <span class="c"># 니타 멍멍  (self에 d2가 자동으로 들어감)</span>
+d1.introduce()               <span class="c"># 저는 6살 뽀삐입니다.</span></code></pre>
+
+  <h3>클래스 변수와 클래스 메소드</h3>
+  <ul>
+    <li>클래스 변수: 객체가 아닌 클래스에 소속되어 모든 객체가 <span class="bl">공유</span>하는 변수. 메소드 밖에 선언. <span class="bl"><code>클래스명.변수명</code></span>으로 접근 (객체명으로 읽을 수는 있지만 비권장).</li>
+    <li>객체를 만들지 않아도 클래스 변수는 쓸 수 있다.</li>
+  </ul>
+<pre><code>class Student:
+    school = "디미고"      <span class="c"># 클래스 변수</span>
+    cnt = 0
+
+    def __init__(self, num, name):
+        self.num = num
+        self.name = name
+        Student.cnt += 1   <span class="c"># 객체 만들 때마다 1 증가</span>
+
+    def introduce2(self):
+        print(f"저는 {self.school}에 재학중인 {self.num} {self.name}입니다.")
+
+    @classmethod
+    def get_std_cnt(cls):  <span class="c"># cls = 클래스 자신</span>
+        return cls.cnt
+
+    def introduce(self):
+        print(f"저는 {self.num} {self.name}입니다.")
+
+s1 = Student(1301, "뽀로로")
+s2 = Student(1401, "크롱")
+s1.introduce()             <span class="c"># 저는 1301 뽀로로입니다.</span>
+s2.introduce2()            <span class="c"># 저는 디미고에 재학중인 1401 크롱입니다. (self.school로 클래스 변수 읽기)</span>
+Student.get_std_cnt()      <span class="c"># 2  — 클래스명.메소드명()</span>
+print(f"총 학생 수: {Student.get_std_cnt()}명")   <span class="c"># 총 학생 수: 2명</span></code></pre>
+<pre><code><span class="c"># 클래스 변수는 클래스 밖에서 추가해도 된다 (수업 코드 방식)</span>
+Dog.species = "강아지"      <span class="c"># 객체 없이도 사용 가능</span>
+d1, d2 = Dog("뽀삐", 6), Dog("보리", 5)
+print(d1.species, d2.species)   <span class="c"># 강아지 강아지 (객체로 읽기는 가능)</span>
+Dog.species = "멍멍이"          <span class="c"># 클래스명으로 바꾸면</span>
+print(d1.species, d2.species)   <span class="c"># 멍멍이 멍멍이 (모든 객체에 반영)</span></code></pre>
+  <div class="warn"><b>주의</b> <code>d1.species = "멍멍이"</code>처럼 객체로 대입하면 클래스 변수가 바뀌지 않고, d1에만 같은 이름의 <b>인스턴스 변수가 새로 생긴다</b>. <code>print(d1.species, d2.species)</code> → <code>멍멍이 강아지</code></div>
+  <div class="tbl"><table>
+    <tr><th></th><th>인스턴스 변수</th><th>클래스 변수</th></tr>
+    <tr><td>인스턴스 메소드 (self)</td><td>가능</td><td>가능</td></tr>
+    <tr><td>클래스 메소드 (cls)</td><td>불가 (self를 못 씀)</td><td>가능 (<code>cls.cnt</code>)</td></tr>
+  </table></div>
+
+  <h3>상속 (ex2)</h3>
+  <ul>
+    <li>상속: <span class="bl">부모 클래스</span>의 속성과 메소드를 <span class="bl">자식 클래스</span>가 물려받는 것. 형식 <code>class 자식(부모):</code></li>
+    <li>부모 = 상위 = 슈퍼 = 기반 클래스 / 자식 = 하위 = 서브 = 파생 클래스</li>
+    <li>관계 표현: <span class="bl">is-a</span> (Dog is-a Animal, Student is-a Person)</li>
+    <li>Dog와 Cat에 같은 <code>__init__</code>, <code>eat</code>을 따로 쓰면 <span class="bl">중복코드</span> → 유지보수 어려움</li>
+    <li>장점: <span class="bl">코드 재사용성</span>(공통 코드를 부모에 한 번만), <span class="bl">유지보수 편리</span>(부모만 고치면 자식 전부 반영), <span class="bl">확장성</span>(새 자식 추가 쉬움)</li>
+    <li>모든 클래스는 최상위 부모 <span class="bl"><code>object</code></span>를 자동 상속. <code>Dog.__bases__</code> → <code>(Animal,)</code>, <code>Animal.__bases__</code> → <code>(object,)</code></li>
+  </ul>
+<pre><code>class Animal:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+    def eat(self):
+        print(f"{self.name}가 밥을 먹는다.")
+
+class Dog(Animal):            <span class="c"># 생성자 없음 → 부모 생성자 그대로 사용</span>
+    def bark(self): print(f"{self.name}: 멍멍")
+
+d = Dog("멍멍이", 5)
+d.eat(); d.bark()             <span class="c"># 부모 메소드 + 자식 메소드</span>
+
+isinstance(d, Dog), isinstance(d, Animal), isinstance(d, Cat)   <span class="c"># True True False</span>
+issubclass(Dog, Animal), issubclass(Animal, Dog)                <span class="c"># True False</span></code></pre>
+  <h3>super()</h3>
+  <ul>
+    <li><code>super()</code>: 부모 클래스의 <span class="bl">메소드</span>를 호출하게 해 주는 함수 → <code>super().메소드명()</code></li>
+    <li>자식에서 생성자를 만들면 부모 생성자는 <b>자동 실행되지 않는다</b>. <code>super().__init__(...)</code>을 직접 호출 (<b>self는 넘기지 않음</b>).</li>
+  </ul>
+<pre><code>class Dog(Animal):
+    def __init__(self, name, age, breed):
+        self.breed = breed               <span class="c"># super() 호출 안 함</span>
+d = Dog("멍멍이", 3, "푸들")
+d.name                                   <span class="c"># AttributeError — name이 설정 안 됨</span>
+
+class Dog(Animal):
+    def __init__(self, name, age, breed):
+        super().__init__(name, age)      <span class="c"># 부모 생성자 호출</span>
+        self.breed = breed</code></pre>
+  <h3>메소드 오버라이딩</h3>
+  <ul>
+    <li>부모 메소드를 자식에서 <span class="bl">같은 이름</span>으로 <span class="bl">재정의</span>하는 것. <span class="bl">상속</span> 관계에서만, 메소드 <span class="bl">이름</span>이 같아야 함. 실행되는 건 <span class="bl">자식 메소드</span>.</li>
+    <li>메소드 탐색 순서(MRO): 자신의 클래스 → 부모 → 그 위 부모 → … → object. <code>Dog.mro()</code>로 확인.</li>
+  </ul>
+<pre><code>class Animal:
+    def __init__(self, name): self.name = name
+    def speak(self): print(f"{self.name}: ...")
+class Dog(Animal):
+    def speak(self): print(f"{self.name}: 멍멍")
+class Fish(Animal):
+    pass
+
+Dog("멍멍이").speak()    <span class="c"># 멍멍이: 멍멍 (자식 것)</span>
+Fish("니모").speak()     <span class="c"># 니모: ...   (오버라이딩 안 했으니 부모 것)</span>
+
+class Dog(Animal):
+    def show_info(self):
+        super().show_info()           <span class="c"># 부모 기능 실행 후</span>
+        print(f"품종: {self.breed}")   <span class="c"># 자식 기능 추가</span></code></pre>
+
+  <h3>상속 실습: SchoolMember</h3>
+<pre><code>class SchoolMember:
+    def __init__(self, name, phone):
+        self.name = name
+        self.phone = phone
+    def show_info(self):
+        print(f"이름: {self.name}, 전화번호: {self.phone}")
+
+class Student(SchoolMember):
+    def __init__(self, name, phone, grade):
+        super().__init__(name, phone)
+        self.grade = grade
+    def show_info(self):                      <span class="c"># 오버라이딩</span>
+        super().show_info()
+        print(f"학년: {self.grade}학년")
+    def learn(self, teacher):                 <span class="c"># 다른 객체를 인자로 받음</span>
+        print(f"{self.name}가 {teacher.name}에게 {teacher.subject} 과목을 배웁니다.")
+
+class Teacher(SchoolMember):
+    def __init__(self, name, phone, subject):
+        super().__init__(name, phone)
+        self.subject = subject
+    def show_info(self):
+        super().show_info()
+        print(f"과목: {self.subject}")
+    def teach(self, student):
+        print(f"{self.name}이 {student.name}에게 {self.subject} 과목을 가르칩니다.")
+
+s = Student("뽀로로", "111-1111", 1)
+t = Teacher("크롱선생님", "222-2222", "파이썬")
+isinstance(s, SchoolMember), isinstance(t, SchoolMember)   <span class="c"># True True (부모 클래스로도 True)</span>
+issubclass(Student, Teacher)                               <span class="c"># False (형제 관계)</span>
+s.show_info()   <span class="c"># 이름: 뽀로로, 전화번호: 111-1111 / 학년: 1학년</span>
+s.learn(t)      <span class="c"># 뽀로로가 크롱선생님에게 파이썬 과목을 배웁니다.</span>
+t.teach(s)      <span class="c"># 크롱선생님이 뽀로로에게 파이썬 과목을 가르칩니다.</span></code></pre>
+
+  <h3>다형성 (ex3)</h3>
+  <ul>
+    <li>같은 이름의 메소드를 호출해도 객체 종류에 따라 <span class="bl">서로 다르게</span> 동작하는 성질. 예: TV, 에어컨, 세탁기의 "전원" 버튼.</li>
+    <li>일반적으로 <span class="bl">상속</span> + <span class="bl">메소드 오버라이딩</span>으로 구현.</li>
+    <li>이미 쓰던 다형성: <code>1 + 2</code> → 3, <code>"1" + "2"</code> → '12', <code>[1] + [2]</code> → [1, 2]</li>
+  </ul>
+<pre><code><span class="c"># 다형성 없이: 동물이 늘어날 때마다 if문을 고쳐야 함</span>
+def make_sound(animal):
+    if isinstance(animal, Dog):   animal.bark()
+    elif isinstance(animal, Cat): animal.meow()
+
+<span class="c"># 다형성: 새 클래스(Cow)를 추가해도 함수는 그대로 → 확장에는 열려 있고, 수정에는 닫혀 있다</span>
+def make_sound2(animal):
+    animal.speak()
+
+for a in [Dog("멍멍이"), Cat("야옹이"), Cow("얼룩이")]:
+    a.speak()</code></pre>
+  <ul>
+    <li><b>덕 타이핑</b>: 파이썬은 호출할 때 타입을 검사하지 않고 메소드가 있는지만 본다. 상속 안 한 <code>Duck</code>, <code>Robot</code>도 <code>speak()</code>만 있으면 동작. 메소드가 없으면 에러.</li>
+  </ul>
+<pre><code><span class="c"># 실습: 도형 넓이</span>
+class Shape:
+    def __init__(self, name): self.name = name
+    def area(self): return 0
+class Rectangle(Shape):
+    def __init__(self, a, b):
+        super().__init__("사각형"); self.a, self.b = a, b
+    def area(self): return self.a * self.b
+class Circle(Shape):
+    def __init__(self, r):
+        super().__init__("원"); self.r = r
+    def area(self): return 3.14 * self.r * self.r
+class Triangle(Shape):
+    def __init__(self, base, height):
+        super().__init__("삼각형"); self.base, self.height = base, height
+    def area(self): return self.base * self.height / 2
+
+total = 0
+for s in [Rectangle(3, 4), Circle(5), Triangle(6, 3)]:
+    print(f"{s.name} 넓이: {s.area()}")   <span class="c"># 12 / 78.5 / 9.0</span>
+    total += s.area()
+print(total)                              <span class="c"># 99.5</span></code></pre>
+</section>
+
+<!-- 08 -->
+<section id="exception">
+  <div class="eyebrow">08_exception</div>
+  <h2>예외 처리</h2>
+  <ul>
+    <li><span class="bl">예외</span>: 프로그램 실행 중에 발생하는 오류 · <span class="bl">예외처리</span>: 오류가 나도 프로그램이 비정상 종료되지 않게 미리 대비하는 것</li>
+    <li>문법 오류(SyntaxError): 코드 작성 규칙을 어겨 실행 <b>전</b>에 발생 / 예외(Exception): 문법은 맞지만 실행 <b>중</b> 발생</li>
+  </ul>
+  <div class="tbl"><table>
+    <tr><th>코드</th><th>예외</th><th>언제</th></tr>
+    <tr><td><code>print(10 / 0)</code></td><td><span class="bl">ZeroDivisionError</span></td><td>0으로 나눌 때</td></tr>
+    <tr><td><code>print([1, 2, 3][10])</code></td><td><span class="bl">IndexError</span></td><td>범위 밖 인덱스</td></tr>
+    <tr><td><code>print(int("abc"))</code></td><td><span class="bl">ValueError</span></td><td>값의 형식이 안 맞을 때</td></tr>
+    <tr><td><code>d = {"a": 1}; print(d["b"])</code></td><td><span class="bl">KeyError</span></td><td>없는 키</td></tr>
+    <tr><td><code>print(1 + "2")</code></td><td><span class="bl">TypeError</span></td><td>자료형이 안 맞는 연산</td></tr>
+    <tr><td><code>open("없는파일", "r")</code></td><td>FileNotFoundError</td><td>파일 없음</td></tr>
+    <tr><td><code>obj.없는속성</code></td><td>AttributeError</td><td>없는 속성·메소드</td></tr>
+  </table></div>
+<pre><code><span class="c"># 기본형: 종류 상관없이 다 잡음</span>
+try:
+    num = int(input("숫자 =&gt; "))
+    print(10 / num)
+except:
+    print("숫자를 입력하세요")
+print("프로그램 계속 진행")      <span class="c"># 예외가 나도 여기까지 옴</span>
+
+<span class="c"># 종류별로 (구체적으로 지정하는 것을 권장)</span>
+try:
+    num = int(input("숫자 =&gt; "))
+    result = 10 / num
+except ValueError as e:          <span class="c"># as 변수명 → 에러 메시지 확인</span>
+    print("숫자를 입력하세요", e)  <span class="c"># invalid literal for int() with base 10: 'abc'</span>
+except ZeroDivisionError as e:
+    print("0은 입력하지 마시오", e) <span class="c"># division by zero</span>
+else:
+    print("결과:", result)        <span class="c"># 예외가 없을 때만</span>
+finally:
+    print("끝")                   <span class="c"># 예외 여부와 관계없이 항상</span></code></pre>
+  <ul>
+    <li><span class="bl">try</span> 블록에서 예외가 나면 나머지 코드는 건너뛰고 <span class="bl">except</span> 블록으로 이동. 예외가 없으면 except는 실행 안 됨.</li>
+    <li>여러 종류 한 번에: <code>except (ValueError, ZeroDivisionError) as e:</code></li>
+  </ul>
+  <div class="tbl"><table>
+    <tr><th>입력</th><th>실행되는 블록 (위 코드)</th></tr>
+    <tr><td><code>5</code></td><td>try 전부 → else(결과: 2.0) → finally(끝)</td></tr>
+    <tr><td><code>abc</code></td><td>try 첫 줄에서 중단 → except ValueError → finally</td></tr>
+    <tr><td><code>0</code></td><td>try 둘째 줄에서 중단 → except ZeroDivisionError → finally</td></tr>
+  </table></div>
+  <h3>raise: 예외 직접 발생</h3>
+<pre><code>def check_age(age):
+    try:
+        if age &lt; 0:
+            raise ValueError("나이는 음수일 수 없습니다.")   <span class="c"># raise 예외종류("메시지")</span>
+        print("나이 출력: ", age)
+    except ValueError as e:
+        print(e)
+        raise             <span class="c"># 잡은 예외를 바깥으로 다시 던짐</span>
+
+try:
+    check_age(-10)
+except ValueError as e:
+    print(e)
+<span class="c"># 출력: "나이는 음수일 수 없습니다." 가 두 번 (안에서 한 번, 밖에서 한 번)</span></code></pre>
+<pre><code><span class="c"># 실습: 사칙연산 계산기</span>
+def calc(a, op, b):
+    try:
+        a, b = int(a), int(b)
+    except ValueError:
+        raise ValueError("숫자를 입력하세요.")
+    if op == '+': return a + b
+    if op == '-': return a - b
+    if op == '*': return a * b
+    if op == '/':
+        if b == 0:
+            raise ZeroDivisionError("0으로 나눌 수 없습니다.")
+        return a / b
+    raise ValueError(f"지원하지 않는 연산자({op})입니다.")
+
+for data in [("10", "+", "5"), ("10", "/", "0"), ("10", "%", "3"), ("ten", "+", "3")]:
+    try:
+        print(calc(*data))                       <span class="c"># 튜플을 풀어서 전달</span>
+    except (ValueError, ZeroDivisionError) as e:
+        print("에러:", e)
+<span class="c"># 15 / 에러: 0으로 나눌 수 없습니다. / 에러: 지원하지 않는 연산자(%)입니다. / 에러: 숫자를 입력하세요.</span></code></pre>
+  <p class="hint">try를 for문 <b>안</b>에 둬야 에러가 나도 다음 데이터를 계속 처리해요. 밖에 두면 첫 에러에서 반복이 끝납니다.</p>
+</section>
+
+<!-- 09 -->
+<section id="file">
+  <div class="eyebrow">09_file</div>
+  <h2>파일과 JSON</h2>
+<pre><code>import os
+print(__file__)                                       <span class="c"># 지금 실행 중인 .py 파일 경로</span>
+BASE_DIR = os.path.dirname(os.path.abspath(__file__)) <span class="c"># 그 파일이 있는 폴더</span>
+FILE_PATH = os.path.join(BASE_DIR, "test.txt")        <span class="c"># 운영체제에 맞게 경로 연결</span></code></pre>
+  <p>형식: <code>open(파일경로, 모드, encoding="utf-8")</code> · 한글이 깨지지 않게 <code>encoding="utf-8"</code></p>
+  <div class="tbl"><table>
+    <tr><th>모드</th><th>뜻</th><th>파일 없으면</th><th>파일 있으면</th></tr>
+    <tr><td><code>r</code> (read)</td><td><span class="bl">읽기</span></td><td>FileNotFoundError</td><td>읽음</td></tr>
+    <tr><td><code>w</code> (write)</td><td><span class="bl">쓰기</span></td><td>새로 만듦</td><td><b>내용 다 지우고</b> 새로 씀</td></tr>
+    <tr><td><code>a</code> (append)</td><td><span class="bl">추가</span></td><td>새로 만듦</td><td>기존 내용 <b>뒤에</b> 추가</td></tr>
+  </table></div>
+<pre><code>f = open(FILE_PATH, "w", encoding="utf-8")   <span class="c"># 파일 열기</span>
+f.write("hello python\n")                     <span class="c"># 줄바꿈은 직접</span>
+f.write("안녕 파이썬\n")
+f.close()                                     <span class="c"># 반드시 닫기</span>
+
+with open(FILE_PATH, "w", encoding="utf-8") as f:   <span class="c"># with문 (권장)</span>
+    f.write("hello python2\n")                       <span class="c"># 블록 끝나면 자동으로 닫힘</span>
+
+with open(FILE_PATH, "r", encoding="utf-8") as f:
+    content = f.read()        <span class="c"># 'hello python2\n' 전체를 문자열 하나로</span>
+
+with open(FILE_PATH, "r", encoding="utf-8") as f:
+    lines = f.readlines()     <span class="c"># ['hello python2\n'] 줄 단위 리스트 (\n 포함)</span>
+    for line in lines:
+        print(line.strip())   <span class="c"># \n 제거</span>
+
+with open(FILE_PATH, "r", encoding="utf-8") as f:
+    for line in f:            <span class="c"># 파일 객체를 직접 반복 (가장 많이 씀)</span>
+        print(line.strip())</code></pre>
+  <ul>
+    <li>파일을 다 쓰면 반드시 <span class="bl">닫기</span>(<code>close()</code>). with문은 close()를 빼먹는 실수를 막아 준다.</li>
+    <li><code>write()</code>는 줄바꿈을 안 해 주므로 <span class="bl"><code>\n</code></span>을 직접 넣는다.</li>
+    <li><code>read()</code>: 전체를 하나의 <span class="bl">문자열</span>로 · <code>readlines()</code>: 한 줄씩 <span class="bl">리스트</span>에 (각 줄 끝에 \n 포함)</li>
+    <li><code>print(line)</code>만 하면 줄 끝 \n + print의 \n 때문에 빈 줄이 하나씩 생긴다 → <code>strip()</code></li>
+  </ul>
+  <div class="warn"><b>결과 예상</b> w로 "첫 번째 줄" → w로 "두번째 줄" → 읽기: <code>두번째 줄</code>만 (w가 지웠으니까). 이어서 a로 "세번째 줄" → 읽기: <code>두번째 줄</code> / <code>세번째 줄</code></div>
+<pre><code>try:
+    with open(os.path.join(BASE_DIR, "hello.txt"), "r", encoding="utf-8") as f:
+        print(f.read())
+except FileNotFoundError:
+    print("파일을 찾을 수 없습니다.")</code></pre>
+
+  <h3>JSON</h3>
+  <ul>
+    <li>JSON(JavaScript Object Notation): 자바스크립트 객체 표기법 기반의 <b>경량 데이터 교환 형식</b>. 서버와 클라이언트가 데이터를 주고받을 때 많이 씀.</li>
+    <li>객체(Object): <code>{ }</code>, Key와 Value 쌍 <code>{"name": "홍길동", "age": 17}</code> · 배열(Array): <code>[ ]</code>, 순서 있는 목록 <code>["사과", "바나나"]</code></li>
+    <li>작성 규칙: 키는 반드시 <b>큰따옴표</b>(작은따옴표 X), 마지막 항목 뒤 콤마 X, 주석 X</li>
+    <li>대응: dict ↔ object, list ↔ array, str ↔ string, True/False ↔ true/false, None ↔ null</li>
+  </ul>
+  <div class="tbl"><table>
+    <tr><th></th><th>함수</th><th>변환</th></tr>
+    <tr><td rowspan="2">직렬화</td><td><code>json.dumps(객체)</code></td><td>파이썬 <span class="bl">객체</span> → JSON 형식 <span class="bl">문자열</span> (s = string)</td></tr>
+    <tr><td><code>json.dump(객체, f)</code></td><td>파이썬 <span class="bl">객체</span> → JSON 형식 <span class="bl">파일</span></td></tr>
+    <tr><td rowspan="2">역직렬화</td><td><code>json.loads(문자열)</code></td><td>JSON 형식 <span class="bl">문자열</span> → 파이썬 <span class="bl">객체</span></td></tr>
+    <tr><td><code>json.load(f)</code></td><td>JSON 형식 <span class="bl">파일</span> → 파이썬 <span class="bl">객체</span></td></tr>
+  </table></div>
+<pre><code>import json
+data = {"name": "뽀로로", "age": 17, "scores": [100, 90], "subjects": ["파이썬", "컴구"]}
+
+json_str = json.dumps(data, ensure_ascii=False, indent=4)
+type(json_str)              <span class="c"># &lt;class 'str'&gt;</span>
+parsed = json.loads(json_str)
+type(parsed)                <span class="c"># &lt;class 'dict'&gt;</span>
+parsed["scores"][0]         <span class="c"># 100</span>
+parsed["subjects"][1]       <span class="c"># '컴구'</span>
+
+FILE_PATH = os.path.join(BASE_DIR, "score.json")
+with open(FILE_PATH, "w", encoding="utf-8") as f:
+    json.dump(data, f, ensure_ascii=False, indent=4)    <span class="c"># 파일에 저장</span>
+with open(FILE_PATH, "r", encoding="utf-8") as f:
+    score = json.load(f)                                <span class="c"># 파일에서 읽기 → dict</span>
+
+<span class="c"># 리스트 안에 딕셔너리가 든 목록 데이터도 똑같이 dumps / loads</span>
+students = [
+    {"id": 1, "name": "뽀로로", "scores": {"kor": 100, "mat": 100, "eng": 100}},
+    {"id": 2, "name": "크롱",   "scores": {"kor": 90,  "mat": 90,  "eng": 90}},
+]
+parsed = json.loads(json.dumps(students, ensure_ascii=False))
+parsed[1]["scores"]["kor"]   <span class="c"># 90</span></code></pre>
+  <ul>
+    <li><code>ensure_ascii=False</code>: 한글이 <code>&#92;ubf40</code>(뽀) 같은 유니코드 이스케이프 형태로 바뀌지 않고 그대로 · <code>indent=4</code>: 4칸 들여쓰기로 보기 좋게</li>
+    <li>JSON 파일 안에서는 문자열이 작은따옴표가 아니라 큰따옴표로, True/False/None은 <code>true</code>/<code>false</code>/<code>null</code>로 저장된다.</li>
+  </ul>
+</section>
+
+<!-- errata -->
+<section id="errata">
+  <div class="eyebrow">주의</div>
+  <h2>수업 코드에 있던 오류</h2>
+  <p>예제 파일에 있던 오타와 미완성 코드예요. 아래 표의 "정답" 쪽으로 예제 파일을 모두 고쳐 두었고, 고친 파일은 전부 실행해서 결과를 확인했어요. 시험에서도 정답 쪽으로 기억하세요.</p>
+  <div class="tbl"><table>
+    <tr><th>파일</th><th>수업 코드</th><th>정답</th></tr>
+    <tr><td>01_datatype/ex2</td><td>가수부 25비트</td><td>가수부 <b>52</b>비트 (1 + 11 + 52 = 64)</td></tr>
+    <tr><td>01_datatype/ex5</td><td><code>"abc".isnumeric()  # 알파벳이면 True</code><br><code>"abc123".isalpha()  # 알파벳+숫자</code></td><td>isnumeric은 숫자 판별(→ False). 알파벳은 <code>isalpha()</code>, 알파벳+숫자는 <code>isalnum()</code></td></tr>
+    <tr><td>01_datatype/ex5</td><td><code>s.endswith("Python.")  # False</code></td><td><b>True</b> (s가 "Python."으로 끝남)</td></tr>
+    <tr><td>01_datatype/ex6</td><td><code>a[5:1:-1]  # noth</code></td><td><code>'noht'</code></td></tr>
+    <tr><td>03_control/ex2</td><td>홀수 합 while + continue</td><td>i가 2에서 멈춰 무한 루프. <code>i += 1</code>을 if 밖으로</td></tr>
+    <tr><td>04_collection/ex2</td><td>3 또는 5의 배수 합 <code>range(1, 100)</code> → 2418</td><td>range(1, 100)은 2318. <b>2418</b>이 나오려면 <code>range(1, 101)</code> (100 포함)</td></tr>
+    <tr><td>04_collection/ex2</td><td><code>for subjects, score in zip(subjects, scores)</code></td><td>반복 변수가 리스트 이름을 덮어씀. <code>for sub, score in ...</code>처럼 다른 이름</td></tr>
+    <tr><td>04_collection/ex4</td><td>"월~금 총 학습시간" <code>sum(hours)</code> → 15</td><td><code>sum(hours)</code>는 일~토 전체 23. 월~금은 <code>sum(hours[1:6])</code> = 15</td></tr>
+    <tr><td>04_collection/ex4</td><td>재고 금액 <code>... for i in range))</code>, 가격이 100/500으로 바뀐 표</td><td><code>range</code>에 숫자가 없어 TypeError. 원래 표 (사과 1000×5, 바나나 2000×3, 체리 5000×2)로 <code>sum(b*c for a, b, c in stocks)</code> = 21000</td></tr>
+    <tr><td>04_collection/ex6</td><td><code>d.update()</code></td><td>인자가 없어 아무 변화 없음. <code>d.update(d2)</code></td></tr>
+    <tr><td>04_collection/ex6</td><td>90점 이상 <code>{v:k for k, v in ...}</code> / 합격 <code>{v: k for v, k in ... if k &gt;= 60}</code></td><td>앞은 키·값이 뒤집혀 중복 값이 사라짐 → <code>{k: v ...}</code>. 뒤는 점수가 그대로 나옴 → <code>{k: "합격" for k, v in scores.items() if v &gt;= 60}</code></td></tr>
+    <tr><td>04_collection/ex6</td><td><code>print(Counter())</code></td><td>인자가 빠져 <code>Counter()</code>만 출력. <code>Counter(words)</code></td></tr>
+    <tr><td>04_collection/ex6</td><td>재고 합치기: for문 다음에 <code>stock.update({...})</code>도 실행</td><td>두 방법을 다 실행하면 두 번 더해져 <code>{'지우개': 13, ...}</code>. 하나만 사용 → <code>{'연필': 10, '지우개': 9, '노트': 10, '볼펜': 12}</code></td></tr>
+    <tr><td>04_collection/ex7</td><td><code>s.union(s2)  # update 메소드와 동일한 결과</code></td><td>내용은 같지만 union은 새 집합 반환, update는 원본 변경(반환 None)</td></tr>
+    <tr><td>04_collection/ex8</td><td><code>print(a.union)</code>, <code>b.difference(a)  # {1, 2}</code></td><td>괄호가 빠짐 → <code>a.union(b)</code>. <code>b - a</code>는 <code>{5, 6}</code></td></tr>
+    <tr><td>05_function/ex1</td><td><code>def pocket_money(*args)</code>에 dad=, mom= 전달</td><td>TypeError. <code>**kwargs</code>를 추가해야 함 → 15800</td></tr>
+    <tr><td>05_function/ex2</td><td>factorial과 fibo 내용이 뒤바뀜</td><td>factorial: <code>n * factorial(n-1)</code> / fibo: <code>fibo(n-1) + fibo(n-2)</code></td></tr>
+    <tr><td>07_class/ex1</td><td>클래스 메소드에서 클래스 변수 사용 ( 불가 )</td><td><b>가능</b> (<code>cls.cnt</code>)</td></tr>
+    <tr><td>07_class/ex1</td><td><code>print(f"... {cls}개 입니다")</code></td><td>클래스 자체가 출력됨. 개수는 <code>{cls.count}</code></td></tr>
+    <tr><td>07_class/ex2</td><td><code>learn(teach)</code>에서 <code>{self.teach}</code> 출력, <code>teach()</code> 미구현</td><td>객체가 통째로 찍힘. <code>{teacher.name}</code>, <code>{teacher.subject}</code>를 써야 함 (위 SchoolMember 정답 참고)</td></tr>
+    <tr><td>08_exception</td><td><code>"지원하지 않는 연산자{op}입니다."</code></td><td>f가 빠짐 → <code>f"...({op})..."</code></td></tr>
+    <tr><td>09_file/ex2</td><td><code>json.loads(f)</code></td><td>loads는 문자열을 받음: <code>json.loads(문자열)</code>. 파일은 <code>json.load(f)</code></td></tr>
+  </table></div>
+</section>
+
+<!-- compare -->
+<section id="compare">
+  <div class="eyebrow">시험 직전</div>
+  <h2>헷갈리는 것 한눈에</h2>
+  <div class="tbl"><table>
+    <tr><th>비교</th><th>기억할 점</th></tr>
+    <tr><td><code>/</code> vs <code>//</code></td><td>나눗셈(항상 실수) vs 몫</td></tr>
+    <tr><td><code>==</code> vs <code>is</code></td><td>값이 같은지 vs 같은 객체(id)인지</td></tr>
+    <tr><td><code>find</code> vs <code>index</code></td><td>없으면 -1 vs ValueError</td></tr>
+    <tr><td><code>capitalize</code> vs <code>title</code></td><td>문장 첫 글자만 vs 단어마다 첫 글자</td></tr>
+    <tr><td>인덱싱 vs 슬라이싱 범위 밖</td><td>IndexError vs 에러 없음(빈 값)</td></tr>
+    <tr><td><code>append</code> vs <code>extend</code></td><td>통째로 1개 vs 펼쳐서 여러 개</td></tr>
+    <tr><td><code>sort()</code> vs <code>sorted()</code></td><td>원본 변경(None 반환) vs 새 리스트</td></tr>
+    <tr><td><code>remove</code> vs <code>pop</code></td><td>값으로 삭제 vs 인덱스로 꺼내서 반환</td></tr>
+    <tr><td><code>copy()</code> vs <code>deepcopy()</code></td><td>안쪽 리스트 공유 vs 완전히 분리</td></tr>
+    <tr><td><code>(1)</code> vs <code>(1,)</code></td><td>정수 vs 튜플</td></tr>
+    <tr><td><code>[x for ...]</code> vs <code>(x for ...)</code></td><td>리스트 vs 제너레이터(한 번 쓰면 소진)</td></tr>
+    <tr><td><code>d[key]</code> vs <code>d.get(key)</code></td><td>없으면 KeyError vs None/기본값</td></tr>
+    <tr><td><code>{}</code> vs <code>set()</code></td><td>빈 딕셔너리 vs 빈 집합</td></tr>
+    <tr><td><code>remove</code> vs <code>discard</code> (집합)</td><td>없으면 에러 vs 에러 없음</td></tr>
+    <tr><td><code>a - b</code> vs <code>b - a</code></td><td>차집합은 순서에 따라 결과가 다름</td></tr>
+    <tr><td><code>break</code> vs <code>continue</code></td><td>반복 종료 vs 다음 차례로</td></tr>
+    <tr><td><code>return</code> vs <code>print</code></td><td>값을 돌려줌 vs 화면에 출력</td></tr>
+    <tr><td><code>*args</code> vs <code>**kwargs</code></td><td>튜플로 모음 vs 딕셔너리로 모음</td></tr>
+    <tr><td>리스트 내용 수정 vs 재할당 (함수 안)</td><td>원본 바뀜 vs 원본 그대로</td></tr>
+    <tr><td><code>import m</code> vs <code>from m import f</code></td><td><code>m.f()</code> vs <code>f()</code></td></tr>
+    <tr><td><code>self</code> vs <code>cls</code></td><td>객체 자신 vs 클래스 자신</td></tr>
+    <tr><td><code>isinstance</code> vs <code>issubclass</code></td><td>객체가 그 클래스 것인지 vs 클래스끼리 상속 관계인지</td></tr>
+    <tr><td><code>else</code> vs <code>finally</code></td><td>예외 없을 때만 vs 항상</td></tr>
+    <tr><td><code>w</code> vs <code>a</code></td><td>덮어쓰기 vs 이어쓰기 (둘 다 파일 없으면 생성)</td></tr>
+    <tr><td><code>read()</code> vs <code>readlines()</code></td><td>문자열 하나 vs 줄 리스트</td></tr>
+    <tr><td><code>dump</code> vs <code>dumps</code></td><td>파일 vs 문자열 (s = string)</td></tr>
+  </table></div>
+</section>
+
+<!-- quiz -->
+<section id="quiz">
+  <div class="eyebrow">셀프 테스트</div>
+  <h2>빠른 점검</h2>
+  <div class="quiz">
+    <div class="quiz-group">출력 예상</div>
+    <details><summary><code>a = 2, 3; print(type(a))</code></summary><div class="ans">&lt;class 'tuple'&gt;</div></details>
+    <details><summary><code>print(bool(" "), bool([]), bool(None))</code></summary><div class="ans">True False False</div></details>
+    <details><summary><code>print("10" + "2", "ab" * 2)</code></summary><div class="ans">102 abab</div></details>
+    <details><summary><code>print("Python"[::-1], "Python"[2:100], "Python"[1:4])</code></summary><div class="ans">nohtyP thon yth</div></details>
+    <details><summary><code>print(f"{3.141582:.2f}", f"{1234567:,}")</code></summary><div class="ans">3.14 1,234,567</div></details>
+    <details><summary><code>print(int(3.99), 7 // 2, 7 % 2, 2 ** 3)</code></summary><div class="ans">3 3 1 8</div></details>
+    <details><summary><code>print(5 &amp; 3, 5 | 3, 5 ^ 3, 5 &lt;&lt; 1)</code></summary><div class="ans">1 7 6 10</div></details>
+    <details><summary><code>print(round(2.5), round(3.5))</code></summary><div class="ans">2 4  (은행가 반올림)</div></details>
+    <details><summary><code>a = [1, 2]; a.append([3, 4]); print(len(a))</code></summary><div class="ans">3  (extend였다면 4)</div></details>
+    <details><summary><code>a = [3, 1, 2]; print(a.sort())</code></summary><div class="ans">None</div></details>
+    <details><summary><code>a, *b, c = [1, 2, 3, 4]; print(b)</code></summary><div class="ans">[2, 3]</div></details>
+    <details><summary><code>ori = [[1], [2]]; c = ori.copy(); c[0].append(9); print(ori)</code></summary><div class="ans">[[1, 9], [2]]  (얕은 복사)</div></details>
+    <details><summary><code>g = (x for x in range(3)); print(sum(g), sum(g))</code></summary><div class="ans">3 0</div></details>
+    <details><summary><code>d = {"b": 1, "a": 2}; print(min(d), sorted(d), "a" in d, 2 in d)</code></summary><div class="ans">a ['a', 'b'] True False</div></details>
+    <details><summary><code>print({1, 2, 3} - {2, 3, 4}, {1, 2} ^ {2, 3})</code></summary><div class="ans">{1} {1, 3}</div></details>
+    <details><summary><code>def f(n): n = [10]</code> → <code>x = [1]; f(x); print(x)</code></summary><div class="ans">[1]  (재할당은 원본에 영향 없음)</div></details>
+    <details><summary><code>def f(*args): return args</code> → <code>print(f(1, 2))</code></summary><div class="ans">(1, 2)  튜플</div></details>
+    <details><summary><code>Fish(Animal): pass</code>일 때 <code>Fish("니모").speak()</code>는 누구 메소드?</summary><div class="ans">부모 Animal의 speak (오버라이딩 안 함)</div></details>
+    <details><summary><code>d1.species = "멍멍이"</code> 후 <code>print(d1.species, d2.species)</code> (원래 "강아지")</summary><div class="ans">멍멍이 강아지</div></details>
+    <details><summary>try에서 예외 없이 끝나면 실행되는 블록 순서는?</summary><div class="ans">try → else → finally</div></details>
+    <details><summary>w로 "A\n" 쓰고, w로 "B\n" 쓰고, a로 "C\n" 쓴 뒤 read()</summary><div class="ans">B\nC\n</div></details>
+    <details><summary><code>print(type(json.dumps({"a": 1})))</code></summary><div class="ans">&lt;class 'str'&gt;</div></details>
+
+    <div class="quiz-group">개념</div>
+    <details><summary><code>"12 34"</code>를 입력받아 두 정수 a, b에 넣는 한 줄은?</summary><div class="ans">a, b = map(int, input().split())</div></details>
+    <details><summary>문자열의 3가지 특징은?</summary><div class="ans">Immutable(원본불변), Iterable(반복 가능), Sequence(순서 있음)</div></details>
+    <details><summary>딕셔너리 키로 리스트를 못 쓰는 이유는?</summary><div class="ans">mutable(unhashable)이라 내용이 바뀌면 hash값이 달라져 데이터를 찾을 수 없음</div></details>
+    <details><summary>파이썬의 인자 전달 방식 이름은?</summary><div class="ans">call-by-assignment</div></details>
+    <details><summary>전역 변수 값을 함수 안에서 바꾸려면?</summary><div class="ans">global 변수명</div></details>
+    <details><summary>파일을 직접 실행할 때 <code>__name__</code>의 값은? import될 때는?</summary><div class="ans">"__main__" / 모듈 이름</div></details>
+    <details><summary><code>__pycache__</code>에 저장되는 것은? 언제 생기나?</summary><div class="ans">바이트코드(.pyc), 모듈을 import할 때</div></details>
+    <details><summary><code>__init__.py</code>의 역할 3가지는?</summary><div class="ans">초기화 코드, 메타데이터(버전 등), re-export</div></details>
+    <details><summary>자식 생성자에서 부모 생성자를 부르는 코드는?</summary><div class="ans">super().__init__(...)  (self는 안 넘김)</div></details>
+    <details><summary>상속의 관계 표현과 장점 3가지는?</summary><div class="ans">is-a / 코드 재사용성, 유지보수 편리, 확장성</div></details>
+    <details><summary>모든 클래스의 최상위 부모 클래스는?</summary><div class="ans">object</div></details>
+    <details><summary>다형성을 구현하는 일반적인 방법은?</summary><div class="ans">상속 + 메소드 오버라이딩</div></details>
+    <details><summary>예외를 직접 발생시키는 문법은?</summary><div class="ans">raise 예외종류("메시지")</div></details>
+    <details><summary>JSON에서 키를 감쌀 때 쓰는 따옴표는?</summary><div class="ans">큰따옴표 (")</div></details>
+    <details><summary>json.dumps에서 한글을 그대로 출력하려면?</summary><div class="ans">ensure_ascii=False</div></details>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+  var body=document.body, btn=document.getElementById('blankToggle'),
+      all=document.getElementById('revealAll'), hint=document.getElementById('blankHint');
+  function set(on){
+    body.classList.toggle('blank',on);
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.textContent=on?'빈칸 모드 끄기':'빈칸 모드 켜기';
+    all.hidden=!on; hint.hidden=!on;
+    document.querySelectorAll('.bl.show').forEach(function(e){e.classList.remove('show')});
+    try{localStorage.setItem('blankMode',on?'1':'0')}catch(e){}
+  }
+  btn.addEventListener('click',function(){set(!body.classList.contains('blank'))});
+  all.addEventListener('click',function(){document.querySelectorAll('.bl').forEach(function(e){e.classList.add('show')})});
+  document.addEventListener('click',function(ev){
+    var t=ev.target.closest('.bl'); if(t&&body.classList.contains('blank')) t.classList.toggle('show');
+  });
+  var saved=null; try{saved=localStorage.getItem('blankMode')}catch(e){}
+  if(saved==='1') set(true);
+})();
+</script>
