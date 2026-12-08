@@ -34,8 +34,6 @@ tot = 0
 while i <= 10:
     if i % 2 == 1:
         tot += i
-        i += 1
-    else:
-        continue
+    i += 1          # continue 전에 증가하지 않으면 무한 루프가 되므로 if 밖에서 증가
 
 print(f"tot : {tot}")

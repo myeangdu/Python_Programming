@@ -204,9 +204,8 @@ class Student(SchoolMember):
         self.grade = grade
     def show_info(self):
         print(f"이름: {self.name}, 전화번호: {self.phone}, 학년: {self.grade}")
-    def learn(self, teach):
-        self.teach = teach
-        print(f"{self.name}가 {self.teach}에게 배웁니다.")
+    def learn(self, teacher):
+        print(f"{self.name}가 {teacher.name}에게 {teacher.subject} 과목을 배웁니다.")
 
 
 
@@ -217,6 +216,8 @@ class Teacher(SchoolMember):
         self.subject = subject
     def show_info(self):
             print(f"이름: {self.name}, 전화번호: {self.phone}, 과목: {self.subject}")
+    def teach(self, student):
+        print(f"{self.name}이 {student.name}에게 {self.subject} 과목을 가르칩니다.")
 
 
 # 1️⃣ 부모 클래스 인스턴스 변수: name(이름), phone(연락처) -> 생성자 구현
@@ -258,4 +259,4 @@ s.learn(t)                                      # 뽀로로가 크롱선생님�
 
 
 # 7️⃣ Teacher 클래스: teach() 메소드 구현
-# t.teach(s)                                      # 크롱선생님이 뽀로로에게 파이썬 과목을 가르칩니다.
+t.teach(s)                                        # 크롱선생님이 뽀로로에게 파이썬 과목을 가르칩니다.

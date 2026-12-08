@@ -154,7 +154,7 @@ class Dog:
     @classmethod
     def show_count(cls):
         # print(f"현재 {Dog.species}는 총  {Dog.count}개 입니다")
-        print(f"현재 {cls.species}는 총  {cls}개 입니다")
+        print(f"현재 {cls.species}는 총 {cls.count}개 입니다")
 
 
 
@@ -198,7 +198,7 @@ Dog.show_count()
 #  1. 클래스 메소드에서 self를 쓸 수 있을까? ( NO )
 #  2. 메소드에서 변수 접근 허용 범위
 #   - 인스턴스 메소드에서 인스턴스 변수 사용 ( 가능 ), 클래스 변수 사용 ( 가능 )
-#   - 클래스 메소드에서 인스턴스 변수 사용 ( 불가 ), 클래스 변수 사용 ( 불가 )
+#   - 클래스 메소드에서 인스턴스 변수 사용 ( 불가 ), 클래스 변수 사용 ( 가능 )
 # ===========================================================
 
 
@@ -222,7 +222,7 @@ class Student:
     def introduce(self):
         print(f"저는 {self.num}번 {self.name}입니다.")
     def introduce2(self):
-        print(f"저는 {self.school}에 재학죽인 {self.num}번 {self.name}입니다.")
+        print(f"저는 {self.school}에 재학중인 {self.num}번 {self.name}입니다.")
     @classmethod
     def get_std_cnt(cls):
         return cls.cnt

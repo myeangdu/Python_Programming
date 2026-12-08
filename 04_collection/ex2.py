@@ -94,8 +94,8 @@ print(zip(subjects, scores))
 a, b, c = zip(subjects, scores)
 print(a, b, c)
 
-for subjects, score in zip(subjects, scores):
-    print(f"{subjects, score}")
+for subject, score in zip(subjects, scores):     # 반복 변수 이름을 subjects로 쓰면 리스트가 덮어써짐
+    print(f"{subject, score}")
 
 print(list(zip(subjects, scores)))
 
@@ -158,7 +158,7 @@ print(result)                       # ✅ ['합격', '불합격', '합격', '불
 
 
 # 3️⃣ 1 ~ 100 중 3 또는 5의 배수의 합 구하기 (sum() 함수 이용)
-result = [i for i in range(1, 100) if (i%3==0) or (i%5==0)]
+result = [i for i in range(1, 101) if (i%3==0) or (i%5==0)]
 print(sum(result))                       # ✅ 2418 출력
 
 

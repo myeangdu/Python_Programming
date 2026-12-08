@@ -65,7 +65,7 @@ print(sorted(s))
 # 집합 합치기
 s2 = {40, 50}
 # print(s + s2)
-print(s.union(s2))  #update 메소드와 동일한 결과
+print(s.union(s2))  # update 메소드와 결과 내용은 같지만, union은 새 집합 반환 / update는 원본 변경
 
 # 집합 반복하기
 # print(s * 2)

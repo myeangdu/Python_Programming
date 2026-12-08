@@ -8,7 +8,7 @@ d = {"name": "뽀로로", "age": 5}
 
 d2 = {"age": 23, "city": "일산"}
 
-d.update()
+d.update(d2)
 print(d)
 
 print(d2.pop("city"))
@@ -64,7 +64,7 @@ print(result)
 
 # 점수 90 이상만 필터링하기
 scores = {"국어": 90, "영어": 85, "수학": 95, "과학": 90}
-result = {v:k for k, v in scores.items() if v >= 90}
+result = {k: v for k, v in scores.items() if v >= 90}
 print(result)
 
 
@@ -90,14 +90,14 @@ for w in words:
 count = {w: words.count(w) for w in words}
 
 from collections import Counter
-print(Counter())
+print(Counter(words))
 
                                     # ✅ {'apple': 3, 'banana': 2, 'cherry': 1}
 
 
 # 2️⃣ 60점 이상인 경우 합격 설정하기
 scores = {"국어": 85, "영어": 50, "수학": 95, "과학": 40, "사회": 72}
-result = {v: k for v, k in scores.items() if k >= 60}
+result = {k: "합격" for k, v in scores.items() if v >= 60}
 print(result)
 
                                     # ✅ {'국어': '합격', '수학': '합격', '사회': '합격'}
@@ -122,6 +122,7 @@ for item, count in incoming.items():
     else:
         stock[item] = count
 
-stock.update({item: stock.get(item, 0) + qty for item, qty in incoming.items()})
+# 같은 결과를 한 줄로 (위 for문과 둘 다 실행하면 두 번 더해지므로 하나만 사용)
+# stock.update({item: stock.get(item, 0) + qty for item, qty in incoming.items()})
 print(stock)
                                     # ✅ {'연필': 10, '지우개': 9, '노트': 10, '볼펜': 12}

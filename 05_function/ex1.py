@@ -96,7 +96,7 @@ introduce2(**d)
 # - 아빠한테 받은 돈 : 10000원
 # - 엄마한테 받은 돈 : 5000원 => 키워드 가변인자 (딕셔너리)
 
-def pocket_money(*args):
-    return sum(args)
+def pocket_money(*args, **kwargs):
+    return sum(args) + sum(kwargs.values())
 
 print(pocket_money(500, 100, 200, dad = 10000, mom = 5000))

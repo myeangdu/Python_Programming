@@ -50,7 +50,7 @@ print("Python" not in s)                  # 미포함(False)
 print(s.startswith("Python"))       # True
 
 # # 특정 Suffix로 끝나고 있는지 알려주는 문자열 메소드
-print(s.endswith("Python."))         # False
+print(s.endswith("Python."))         # True
 
 # # 이전 문자열을 새로운 문자열로 치환하는 문자열 메소드
 # # 문제) replace는 원본 문자열을 바꿀까요? 새로운 문자열을 만들까요?
@@ -59,8 +59,9 @@ print(s.replace("Python", "C", 1))  # 1개만 치환
 
 # # 판별 문자열 메소드 (isXXX())
 print("123".isdigit())              # 숫자이면 True
-print("abc".isnumeric())              # 알파벳이면 True
-print("abc123".isalpha())           # 알파벳 + 숫자이면 True
+print("123".isnumeric())              # 숫자이면 True
+print("abc".isalpha())              # 알파벳이면 True
+print("abc123".isalnum())           # 알파벳 + 숫자이면 True
 print(" \t \n".isspace())           # 공백문자이면 True
 print("hello".islower())            # 소문자이면 True
 print("HELLO".isupper())            # 대문자이면 True

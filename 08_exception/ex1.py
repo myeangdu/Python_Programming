@@ -111,26 +111,21 @@
 
 def calc(a, op, b):
     try:
-        try:    
-            a = int(a)
-            b = int(b)
-        except ValueError:
-            raise ValueError("지원하지 않는 연산자{op}입니다.")
-        if op == '+':
-            return a + b
-        elif op == '-':
-            return a - b
-        elif op == '*':
-            return a * b
-        elif op == '/':
-            if b == 0:
-                raise ZeroDivisionError("0으로 나눌 수 없습니다.")
-            return a / b
+        a = int(a)
+        b = int(b)
     except ValueError:
-        raise ValueError("숫자를 입력하세요")
-        
-
-    
+        raise ValueError("숫자를 입력하세요.")
+    if op == '+':
+        return a + b
+    elif op == '-':
+        return a - b
+    elif op == '*':
+        return a * b
+    elif op == '/':
+        if b == 0:
+            raise ZeroDivisionError("0으로 나눌 수 없습니다.")
+        return a / b
+    raise ValueError(f"지원하지 않는 연산자({op})입니다.")
 
 
 # 2️⃣ 계산기 함수 호출 시 예외 처리하기
@@ -139,8 +134,8 @@ def calc(a, op, b):
 #  - 에러: 0으로 나눌 수 없습니다.
 #  - 에러: 지원하지 않는 연산자(%)입니다.
 #  - 에러: 숫자를 입력하세요.
-try:
-    for data in [("10", "+", "5"), ("10", "/", "0"), ("10", "%", "3"), ("ten", "+", "3")]:
+for data in [("10", "+", "5"), ("10", "/", "0"), ("10", "%", "3"), ("ten", "+", "3")]:
+    try:                                    # for 안에서 처리해야 에러 후에도 다음 데이터 계속 처리
         print(calc(*data))
-except (ValueError, ZeroDivisionError)as e:
-    print("에러", e)
+    except (ValueError, ZeroDivisionError) as e:
+        print("에러:", e)
