@@ -54,19 +54,19 @@ st.divider()    # 구분선
 #  - st.json()     : JSON 출력
 # ===========================================================
 
-# st.header("2. 데이터 출력")
+st.header("2. 데이터 출력")
 
-# df = pd.DataFrame({
-#     "이름": ["홍길동", "김철수", "이영희"],
-#     "국어": [90, 80, 70],
-#     "영어": [85, 95, 75],
-# })
+df = pd.DataFrame({
+    "이름": ["홍길동", "김철수", "이영희"],
+    "국어": [90, 80, 70],
+    "영어": [85, 95, 75],
+})
 
-# st.dataframe(df)
-# st.table(df)
-# st.json(df.to_dict())
+st.dataframe(df)
+st.table(df)
+st.json(df.to_dict())
 
-# st.divider()
+st.divider()
 
 
 # ===========================================================
@@ -75,14 +75,14 @@ st.divider()    # 구분선
 #  - st.bar_chart()  : 막대 그래프
 # ===========================================================
 
-# st.header("3. 차트")
+st.header("3. 차트")
 
-# chart_df = df.set_index("이름")
+chart_df = df.set_index("이름")
 
-# st.bar_chart(chart_df)
-# st.line_chart(chart_df)
+st.bar_chart(chart_df)
+st.line_chart(chart_df)
 
-# st.divider()
+st.divider()
 
 
 # ===========================================================
@@ -98,22 +98,22 @@ st.divider()    # 구분선
 #  - st.button()      : 버튼 (클릭한 순간만 True)
 # ===========================================================
 
-# st.header("4. 입력 위젯")
+st.header("4. 입력 위젯")
 
-# name = st.text_input("이름을 입력하세요")
-# age = st.number_input("나이", min_value=1, max_value=100, value=17)
+name = st.text_input("이름을 입력하세요")
+age = st.number_input("나이", min_value=1, max_value=100, value=17)
 
-# grade = st.selectbox("학년", ["1학년", "2학년", "3학년"])
-# gender = st.radio("성별", ["남", "여"], horizontal=True)
-# agree = st.checkbox("동의합니다")
+grade = st.selectbox("학년", ["1학년", "2학년", "3학년"])
+gender = st.radio("성별", ["남", "여"], horizontal=True)
+agree = st.checkbox("동의합니다")
 
-# score = st.slider("점수", 0, 100, 50)
-# birth = st.date_input("날짜 선택")
+score = st.slider("점수", 0, 100, 50)
+birth = st.date_input("날짜 선택")
 
-# if st.button("확인"):
-#     st.write(f"{name} / {age}세 / {grade} / {gender} / {score}점 / 동의: {agree} / {birth}")
+if st.button("확인"):
+    st.write(f"{name} / {age}세 / {grade} / {gender} / {score}점 / 동의: {agree} / {birth}")
 
-# st.divider()
+st.divider()
 
 
 # ===========================================================
