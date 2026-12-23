@@ -1,0 +1,8 @@
+{
+  "base_model": "monologg/koelectra-small-v3-discriminator",
+  "seed": 42,
+  "epochs": 30,
+  "train_count": 80,
+  "test_count": 20,
+  "test_accuracy": 1.0
+}

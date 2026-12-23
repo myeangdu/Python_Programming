@@ -32,5 +32,5 @@ def get_classifier():
 # ===========================================================
 
 def classify(text):
-    result = get_classifier()(text)[0]
+    result = get_classifier()(text, truncation=True, max_length=128)[0]
     return result["label"], result["score"]      # 예) ("긍정", 0.81)
