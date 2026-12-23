@@ -1,0 +1,7 @@
+gradio
+pandas
+python-dotenv
+requests
+torch>=2.8
+transformers>=5,<6
+streamlit

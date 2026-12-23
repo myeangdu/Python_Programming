@@ -1,11 +1,11 @@
 # AI + DB + Web 연동 프로젝트 실습 : 급식 리뷰 분석 (Gradio 버전)
 # - 나이스 급식 API 조회 -> 리뷰 작성 -> AI가 긍정 / 부정 분류 -> DB 리뷰 저장 -> DB 리뷰 검색
 # - Streamlit 으로 작성한 app.py 를 Gradio 로 변환한 버전
-# - 실행 : python app_gradio.py
+# - 실행 : python app.py
 
 # ===========================================================
 #  [모듈 구성]
-#  - app_gradio.py : 메인 모듈 (웹 화면)
+#  - app.py : 메인 모듈 (웹 화면)
 #  - meal_api.py : Open API 호출
 #  - meal_db.py : 급식 DB 처리
 #  - review_ai.py : 리뷰 긍정/부정 분류

@@ -12,6 +12,7 @@ DB_PATH = os.path.join(BASE_DIR, "data", "meal.db")
 # ===========================================================
 
 def init_db():
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = None
     try:
         conn = sqlite3.connect(DB_PATH)

@@ -2,21 +2,28 @@
 # - 파인 튜닝한 모델로 급식 리뷰를 긍정 / 부정으로 분류
 
 import os
-import streamlit as st
+from functools import lru_cache
+from dotenv import load_dotenv
 from transformers import pipeline
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(BASE_DIR, "model")
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 # ===========================================================
 #  1. 준비하기
-#  - @st.cache_resource : 모델을 처음 사용할 때 한 번만 불러오고,
-#    이후에는 (재실행, 다른 세션에서도) 같은 객체를 재사용
+#  - 모델을 처음 사용할 때 한 번만 불러오고 같은 객체를 재사용
 # ===========================================================
 
-@st.cache_resource(show_spinner="모델 불러오는 중...")
+@lru_cache(maxsize=1)
 def get_classifier():
-    return pipeline("text-classification", model=MODEL_DIR)
+    model = os.getenv("REVIEW_MODEL_ID") or MODEL_DIR
+    if model == MODEL_DIR and not os.path.isfile(os.path.join(MODEL_DIR, "config.json")):
+        raise RuntimeError(
+            "급식 리뷰 모델이 없습니다. model 폴더에 학습 모델을 넣거나 "
+            "REVIEW_MODEL_ID에 Hugging Face 모델 저장소 ID를 설정하세요."
+        )
+    return pipeline("text-classification", model=model)
 
 
 # ===========================================================
