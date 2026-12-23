@@ -3,100 +3,131 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>파이썬 시험 노트 00–09</title>
-<meta name="claude:search" content="고등학교 파이썬 프로그래밍 수업의 입출력부터 파일·JSON까지 시험 범위를 단원별로 정리한 공부 노트입니다. 예제 코드와 출력 결과, 헷갈리는 비교표, 수업 코드 오류 정리, 누르면 정답이 나오는 빈칸 모드와 셀프 테스트가 있습니다. 왼쪽 목차가 있는 한 단 읽기 레이아웃의 요약 노트이자 시험 대비 치트시트입니다.">
-<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<meta name="claude:search" content="고등학교 파이썬 프로그래밍 수업의 입출력부터 파일·JSON까지 시험 범위를 단원별로 정리한 공부 노트입니다. 예제 코드와 출력 결과, 헷갈리는 비교표, 수업 코드 오류 정리, 누르면 정답이 나오는 빈칸 모드와 셀프 테스트가 있습니다. VS Code 다크 테마처럼 어두운 화면에 문법 색이 입혀진 예제 코드와 왼쪽 탐색기 목차가 있는 요약 노트이자 시험 대비 치트시트입니다.">
+<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}html{background:#1f1f1f}</style>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: sticky chapter rail on the left (desktop), single reading column; blank-mode toggle hides key terms like the class worksheets */
+/* VOICE: calm, familiar, nothing shouting. Always dark, by request.
+   IDEA: the page behaves like the VS Code window the class examples were written in: explorer on the left, editor in the middle.
+   PICTURE: the example code itself, syntax-coloured with the Dark Modern palette.
+   COLOUR and TYPE: #1f1f1f editor ground, #181818 side bar, soft #cccccc ink; blue only for answers and the active item. Pretendard for Korean text, JetBrains Mono for code.
+   LAYOUT: fixed explorer (desktop) / one scrolling row of folders (phone), one 760px reading column. */
 :root{
-  --bg:#f6f7fb; --surface:#ffffff; --fg:#1b2033; --muted:#5b6380; --line:#dfe3ee;
-  --accent:#2f56c9; --accent-soft:#e6ecfb; --warn:#a35a00; --warn-soft:#fff3e0;
-  --code-bg:#eef1f8; --blank:#c9d3ef;
-  --f-sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+  --bg:#1f1f1f; --side:#181818; --raise:#181818; --hover:#2a2d2e; --active:#37373d;
+  --ink:#cccccc; --strong:#e7e7e7; --muted:#9d9d9d; --faint:#6e7681; --line:#2b2b2b;
+  --blue:#4daafc; --btn:#0078d4; --sel:#264f78; --warn:#cca700;
+  --kw:#569cd6; --ctl:#c586c0; --str:#ce9178; --num:#b5cea8; --fn:#dcdcaa; --cls:#4ec9b0; --com:#6a9955;
+  --f-sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"D2Coding",ui-monospace,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#12151f; --surface:#1a1e2b; --fg:#e6e9f3; --muted:#9aa2bd; --line:#2c3243;
-  --accent:#8fa9ff; --accent-soft:#232c4a; --warn:#ffb85c; --warn-soft:#33281a;
-  --code-bg:#20253a; --blank:#3a4568; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#12151f; --surface:#1a1e2b; --fg:#e6e9f3; --muted:#9aa2bd; --line:#2c3243;
-  --accent:#8fa9ff; --accent-soft:#232c4a; --warn:#ffb85c; --warn-soft:#33281a;
-  --code-bg:#20253a; --blank:#3a4568; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:24px}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:16px;line-height:1.75;margin:0;overflow-x:clip;
+  -webkit-font-smoothing:antialiased}
+::selection{background:var(--sel)}
+.wrap{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-sans);font-size:15.5px;line-height:1.7;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding-block:32px 80px}
-@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}}
+nav.rail{background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+  padding:24px 0 24px max(0px,env(safe-area-inset-left,0px))}
+nav.rail .ttl{font-size:12px;color:var(--muted);padding:0 20px 10px}
+nav.rail ol{list-style:none;margin:0;padding:0}
+nav.rail a{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;padding:5px 20px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.4;border-left:2px solid transparent}
+nav.rail a:hover{background:var(--hover)}
+nav.rail a:focus-visible{outline:1px solid var(--blue);outline-offset:-1px}
+nav.rail a.on{background:var(--active);border-left-color:var(--blue);color:var(--strong)}
+nav.rail a span{font-family:var(--f-mono);font-size:12px;color:var(--faint)}
+nav.rail a.on span{color:var(--blue)}
 
-/* rail */
-nav.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;font-size:13.5px}
-nav.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-nav.rail a{display:flex;gap:10px;padding:5px 10px;border-radius:6px;color:var(--muted);text-decoration:none}
-nav.rail a:hover,nav.rail a:focus-visible{background:var(--accent-soft);color:var(--fg);outline:none}
-nav.rail a span{font-family:var(--f-mono);font-size:12px;color:var(--accent);min-width:20px}
-@media (max-width:860px){
-  nav.rail{position:static}
-  nav.rail ol{display:flex;flex-wrap:wrap;gap:6px}
-  nav.rail a{border:1px solid var(--line);padding:3px 10px;background:var(--surface)}
-}
+main{padding:56px max(24px,env(safe-area-inset-right,0px)) 120px 56px}
+main>*{max-width:760px}
 
-header.top{display:grid;gap:14px;margin-bottom:28px}
-header.top h1{font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:1.25;margin:0;text-wrap:balance;letter-spacing:-.01em}
-header.top p{margin:0;color:var(--muted);max-width:62ch}
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.toggle{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--accent);color:var(--accent);background:var(--surface);
-  padding:7px 14px;border-radius:999px;cursor:pointer}
-.toggle[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
-.toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{display:grid;gap:16px;margin-bottom:56px}
+header.top .eyebrow{font-size:13px}
+header.top h1{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.15;margin:0;color:var(--strong);letter-spacing:-.02em;text-wrap:balance}
+header.top p{margin:0;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.toggle{font:inherit;font-size:14px;border:0;border-radius:4px;cursor:pointer;min-height:36px;padding:6px 14px;background:var(--btn);color:#fff}
+.toggle:hover{background:#026ec1}
+.toggle#revealAll{background:#313131;color:var(--ink)}
+.toggle#revealAll:hover{background:#3c3c3c}
+.toggle[aria-pressed="true"]{background:#313131;color:var(--ink);box-shadow:inset 0 0 0 1px var(--blue)}
+.toggle:focus-visible{outline:1px solid var(--blue);outline-offset:2px}
 .hint{font-size:13px;color:var(--muted)}
 
-main{min-width:0}
-section{padding-top:28px;margin-top:28px;border-top:1px solid var(--line);scroll-margin-top:16px}
+section{padding-top:56px;margin-top:56px;border-top:1px solid var(--line)}
 section:first-of-type{border-top:0;margin-top:0;padding-top:0}
-.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
-h2{font-size:1.45rem;margin:2px 0 12px;text-wrap:balance}
-h3{font-size:1.05rem;margin:22px 0 6px}
-p,li{max-width:70ch}
-ul{padding-left:1.2em;margin:6px 0}
-li{margin:3px 0}
-code{font-family:var(--f-mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
-pre{font-family:var(--f-mono);font-size:13.5px;line-height:1.6;background:var(--code-bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:10px 0}
-pre code{background:none;padding:0;font-size:inherit}
-pre .c{color:var(--muted)}
-.tbl{overflow-x:auto;margin:10px 0}
-table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}
-th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
-th{background:var(--accent-soft);font-weight:500}
-td code{white-space:nowrap}
-.warn{background:var(--warn-soft);border-left:3px solid var(--warn);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0;max-width:70ch}
-.warn b:first-child{color:var(--warn)}
-.note{background:var(--accent-soft);border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0;max-width:70ch}
-.note b:first-child{color:var(--accent)}
-.quiz-group{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--muted);margin-top:14px;text-transform:uppercase}
+.eyebrow{font-family:var(--f-mono);font-size:13px;color:var(--faint)}
+h2{font-size:26px;font-weight:700;line-height:1.3;margin:6px 0 18px;color:var(--strong);letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:17px;font-weight:600;margin:36px 0 10px;color:var(--strong)}
+b,strong{font-weight:600;color:var(--strong)}
+p,li{max-width:68ch}
+ul,ol{padding-left:1.25em;margin:8px 0}
+li{margin:5px 0}
+li::marker{color:var(--faint)}
+code{font-family:var(--f-mono);font-size:.84em;color:var(--strong);background:#2b2b2b;padding:2px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:var(--f-mono);font-size:13.5px;line-height:1.7;background:var(--raise);border:1px solid var(--line);padding:16px 20px;border-radius:6px;overflow-x:auto;margin:14px 0;color:var(--ink);tab-size:4}
+pre code{background:none;padding:0;font-size:inherit;color:inherit;overflow-wrap:normal}
+pre .c{color:var(--com)}
+.k{color:var(--kw)}.t{color:var(--ctl)}.s{color:var(--str)}.n{color:var(--num)}.f{color:var(--fn)}.y{color:var(--cls)}
 
-/* blanks */
-.bl{font-weight:700;color:var(--accent)}
-body.blank .bl{color:transparent;background:var(--blank);border-radius:4px;cursor:pointer;user-select:none;padding:0 4px}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:10px 16px 10px 0;text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:13px;border-bottom-color:#3c3c3c}
+td code{white-space:nowrap}
+.warn,.note{background:#252526;border-left:3px solid var(--blue);padding:12px 16px;border-radius:0 4px 4px 0;margin:18px 0;max-width:68ch}
+.warn{border-left-color:var(--warn)}
+.warn b:first-child{color:var(--warn)}
+.note b:first-child{color:var(--blue)}
+p.hint{margin:10px 0}
+.quiz-group{font-size:14px;font-weight:600;color:var(--strong);margin-top:28px;padding-bottom:8px}
+
+.bl{color:var(--blue)}
+body.blank .bl{color:transparent;background:var(--sel);border-radius:3px;cursor:pointer;user-select:none;padding:0 6px}
 body.blank .bl code{color:transparent;background:none}
-body.blank .bl.show{color:var(--accent);background:var(--accent-soft)}
+body.blank .bl:hover{background:#2f6096}
+body.blank .bl.show{color:var(--blue);background:transparent;padding:0}
 body.blank .bl.show code{color:inherit}
 
-/* quiz */
-.quiz{display:grid;gap:8px;margin-top:10px}
-details{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
-details summary{cursor:pointer;font-weight:500}
-details summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-details[open] summary{margin-bottom:6px}
-details .ans{color:var(--accent);font-family:var(--f-mono);font-size:14px}
+.quiz{display:grid}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:1px solid var(--line)}
+details summary{cursor:pointer;list-style:none;display:flex;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"\203A";color:var(--faint);font-family:var(--f-mono);transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details summary:hover{color:var(--strong)}
+details summary:focus-visible{outline:1px solid var(--blue);outline-offset:2px}
+details .ans{color:var(--blue);font-family:var(--f-mono);font-size:14px;padding:6px 0 0 20px}
+
+@media (max-width:900px){
+  .wrap{display:block}
+  nav.rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:0}
+  nav.rail .ttl{display:none}
+  nav.rail ol{display:flex;overflow-x:auto;scrollbar-width:none}
+  nav.rail ol::-webkit-scrollbar{display:none}
+  nav.rail li{flex:none}
+  nav.rail a{display:block;padding:12px 14px;border-left:0;border-bottom:2px solid transparent;white-space:nowrap}
+  nav.rail a.on{border-bottom-color:var(--blue)}
+  nav.rail a span{display:none}
+  main{padding:36px max(16px,env(safe-area-inset-right,0px)) 96px max(16px,env(safe-area-inset-left,0px))}
+  header.top{margin-bottom:40px}
+  section{padding-top:40px;margin-top:40px}
+  h2{font-size:23px}
+  pre{font-size:12.5px;padding:14px}
+}
+@media (prefers-reduced-motion:reduce){details summary::before{transition:none}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 
 <div class="wrap">
 <nav class="rail" aria-label="단원">
+  <div class="ttl">Python_Programming</div>
   <ol>
     <li><a href="#io"><span>00</span>입출력</a></li>
     <li><a href="#datatype"><span>01</span>자료형·문자열</a></li>
@@ -118,7 +149,7 @@ details .ans{color:var(--accent);font-family:var(--f-mono);font-size:14px}
 <header class="top">
   <div class="eyebrow">Python Programming · 시험 범위</div>
   <h1>00_io ~ 09_file 핵심 정리</h1>
-  <p>수업 예제 폴더 순서대로 정리했고, 예제 코드에 나온 출력값과 함정까지 담았습니다. 파란 굵은 글씨는 수업 코드에서 <code>( 빈칸 )</code>으로 나왔던 용어예요. 빈칸 모드를 켜면 가려지고, 누르면 하나씩 보입니다.</p>
+  <p>수업 예제 폴더 순서대로 정리했고, 예제 코드에 나온 출력값과 함정까지 담았습니다. 파란 글씨는 수업 코드에서 <code>( 빈칸 )</code>으로 나왔던 용어예요. 빈칸 모드를 켜면 가려지고, 누르면 하나씩 보입니다.</p>
   <div class="toolbar">
     <button class="toggle" id="blankToggle" type="button" aria-pressed="false">빈칸 모드 켜기</button>
     <button class="toggle" id="revealAll" type="button" hidden>전부 보기</button>
@@ -249,35 +280,115 @@ fruits = "apple,banana,kiwi".split(",")   <span class="c"># ['apple', 'banana', 
   <p class="hint">replace는 원본을 바꿀까, 새 문자열을 만들까? → <b>새 문자열</b>을 만든다. 문자열 메소드는 전부 원본을 안 바꾼다.</p>
 
   <h3>문자열의 3가지 특징 (ex6)</h3>
-  <ol>
-    <li><span class="bl">원본불변</span> → <span class="bl">Immutable</span>: <code>a[0] = "J"</code>는 TypeError. <code>a.upper()</code>, <code>a += " Python"</code>은 <b>새 문자열 객체</b>를 만든다 → <code>id(a)</code>가 바뀜, <code>a is b</code>는 False.</li>
-    <li><span class="bl">반복 가능</span> → <span class="bl">Iterable</span>: <code>for ch in s</code>, <code>list(s)</code> → <code>['P','y','t','h','o','n']</code>, 언패킹 <code>a, b, c, d, e, f = s</code></li>
-    <li><span class="bl">순서</span>가 있다 → <span class="bl">Sequence</span>: 인덱싱·슬라이싱 가능</li>
-  </ol>
-<pre><code>it = iter("Python")   <span class="c"># Iterable에 iter() → Iterator 객체</span>
-next(it)              <span class="c"># 'P' 반환하고 다음 위치로</span>
-next(it)              <span class="c"># 'y'</span>
+  <p>ex6은 문자열의 성질 세 가지를 차례로 확인하는 파일이에요. 순서대로 정리했어요.</p>
+  <div class="tbl"><table>
+    <tr><th>특징</th><th>영어</th><th>뜻</th><th>확인 방법</th></tr>
+    <tr><td>1. <span class="bl">원본불변</span></td><td><span class="bl">Immutable</span></td><td>내용을 고칠 수 없다. 문자열 연산을 하면 <b>새 문자열</b>이 만들어진다</td><td><code>a[0] = "J"</code> → TypeError</td></tr>
+    <tr><td>2. <span class="bl">반복 가능</span></td><td><span class="bl">Iterable</span></td><td>한 글자씩 꺼내며 반복 처리할 수 있다</td><td><code>for ch in s</code></td></tr>
+    <tr><td>3. <span class="bl">순서</span>가 있다</td><td><span class="bl">Sequence</span></td><td>위치(인덱스)가 있어 인덱싱·슬라이싱이 된다</td><td><code>s[0]</code>, <code>s[1:3]</code></td></tr>
+  </table></div>
 
-<span class="c"># 문자열을 반복해서 붙일 때는 += 보다 리스트에 append 후 "".join()이 빠름</span>
-<span class="c"># (+= 는 매번 새 문자열 객체를 생성하기 때문)</span>
+  <h3>1. Immutable: 원본은 절대 안 바뀐다</h3>
+<pre><code>a = "Python"
+a[0] = "J"           <span class="c"># TypeError: 'str' object does not support item assignment</span>
+a = "J"              <span class="c"># 이건 됨. 'Python'을 고친 게 아니라 a가 새 문자열 "J"를 가리키게 된 것(재대입)</span></code></pre>
+  <p>문자열 메소드로 바꿔도 원본은 그대로고, <b>새 문자열 객체</b>가 생긴다.</p>
+<pre><code>a = "Python"
+b = a.upper()
+print(a, b)          <span class="c"># Python PYTHON   ← a는 그대로</span>
+print(id(a), id(b))  <span class="c"># 서로 다른 숫자 (다른 객체)</span>
+print(a is b)        <span class="c"># False  — 같은 객체가 아님</span></code></pre>
+  <p><code>+</code>로 이어 붙여도 새 객체가 만들어진다. <code>a += " Python"</code>은 <code>a = a + " Python"</code>과 같아서, 새 문자열을 만든 뒤 a에 다시 대입한다.</p>
+<pre><code>a = "Hello"
+print(id(a))         <span class="c"># 예: 1692868338352</span>
+a += " Python"
+print(id(a))         <span class="c"># 예: 1692868441776  ← id가 바뀜 = 다른 객체</span></code></pre>
 
-a = "Python"
-a[0], type(a[0])   <span class="c"># 'P' &lt;class 'str'&gt; (문자 하나도 str, char 자료형 없음)</span>
-a[len(a) - 1]      <span class="c"># 'n'  == a[-1]  (인덱싱·슬라이싱할 때마다 새 문자열이 생성됨)</span>
-<span class="c"># 슬라이싱 형식 [start:end:step] → start부터 end-1까지</span>
-a[0:]              <span class="c"># 'Python' (끝까지)</span>
-a[::1]             <span class="c"># 'Python'  == a[0:6:1]  step 양수 → 끝까지, 마지막 인덱스 포함</span>
-a[:2]              <span class="c"># 'Py'</span>
-a[2:]              <span class="c"># 'thon'</span>
-a[2:4]             <span class="c"># 'th'</span>
-a[::2]             <span class="c"># 'Pto'</span>
-a[::-1]            <span class="c"># 'nohtyP'  step이 음수면 거꾸로, 처음(0번 인덱스)까지 포함</span>
-a[5:1:-1]          <span class="c"># 'noht'    인덱스 5,4,3,2 (1은 미포함)</span>
-a[0:5:-1]          <span class="c"># ''        step이 음수인데 start &lt; end → 빈 문자열</span>
-a[100]             <span class="c"># IndexError ← 인덱싱은 범위 밖이면 에러</span>
-a[2:100]           <span class="c"># 'thon'     ← 슬라이싱은 에러 안 남</span>
-a[100:200]         <span class="c"># ''</span></code></pre>
-  <div class="note"><b>실습</b> 학번 <code>s = "1301"</code> → 인덱싱 <code>f"{s[0]}학년 {s[1]}반 {s[3]}번"</code> / 슬라이싱 <code>s[0:1]</code>, <code>s[1:2]</code>, <code>s[2:]</code> → 1학년 3반 1번</div>
+  <h3>문자열 += 와 리스트 append 속도 비교</h3>
+  <p>문자열을 반복해서 <code>+=</code>로 붙이면, 붙일 때마다 새 문자열 객체를 만들고 내용을 통째로 복사하므로 느리다. 리스트는 mutable이라 <b>같은 리스트 객체</b>에 <code>append</code>만 하고, 마지막에 <code>"".join()</code>으로 한 번에 합치면 빠르다.</p>
+<pre><code>import time
+
+my_str = ""
+start = time.time()
+for i in range(10000):
+    my_str += str(1)          <span class="c"># 매번 새로운 문자열 객체를 생성 (느림)</span>
+end = time.time()
+print(f"실행 시간: {end - start:.6f}초")
+
+my_list = []
+start = time.time()
+for i in range(10000):
+    my_list.append(str(1))    <span class="c"># 동일 리스트 객체에 append (빠름)</span>
+s = "".join(my_list)          <span class="c"># 마지막에 한 번만 문자열로 합침</span>
+end = time.time()
+print(s)                      <span class="c"># 1111...1 (1이 10000개)</span>
+print(f"실행 시간: {end - start:.6f}초")</code></pre>
+  <p class="hint"><code>time.time()</code>: 지금 시각을 초 단위 실수로 돌려준다. 끝 시각 − 시작 시각 = 걸린 시간. <code>:.6f</code>는 소수점 6자리.</p>
+
+  <h3>2. Iterable: 한 글자씩 꺼낼 수 있다</h3>
+<pre><code>s = "Python"
+for ch in s:
+    print(ch, end=" ")   <span class="c"># P y t h o n</span>
+print()
+
+it = iter(s)     <span class="c"># Iterable(문자열)에 iter()를 호출하면 Iterator 객체가 생성됨</span>
+print(next(it))  <span class="c"># P  — 인덱스 0을 반환하고, 다음 위치(인덱스 1)로 이동</span>
+print(next(it))  <span class="c"># y  — 인덱스 1을 반환하고, 다음 위치(인덱스 2)로 이동</span>
+<span class="c"># 끝까지 다 꺼낸 뒤 next()를 또 부르면 StopIteration 예외</span>
+
+print(list(s))   <span class="c"># ['P', 'y', 't', 'h', 'o', 'n']  같은 Iterable인 리스트로 변환</span>
+
+a, b, c, d, e, f = s      <span class="c"># 문자열 언패킹 (글자 수와 변수 수가 같아야 함)</span>
+print(a, b, c, d, e, f)   <span class="c"># P y t h o n</span></code></pre>
+  <ul>
+    <li><b>Iterable</b>: for문으로 반복할 수 있는 객체 (문자열, 리스트, 튜플, 딕셔너리, 집합, range)</li>
+    <li><b>Iterator</b>: <code>next()</code>로 값을 하나씩 꺼내는 객체. for문은 내부에서 <code>iter()</code>로 Iterator를 만들고 <code>next()</code>를 반복 호출한다.</li>
+  </ul>
+
+  <h3>3. Sequence: 인덱싱</h3>
+<pre><code>a = "Python"
+<span class="c">#  인덱스:   P  y  t  h  o  n</span>
+<span class="c">#   양수:    0  1  2  3  4  5</span>
+<span class="c">#   음수:   -6 -5 -4 -3 -2 -1</span>
+print(a[0])            <span class="c"># P</span>
+print(type(a[0]))      <span class="c"># &lt;class 'str'&gt;  ← 글자 하나도 str (char 자료형 없음)</span>
+print(a[len(a) - 1])   <span class="c"># n  마지막 글자 (len(a) = 6 → 인덱스 5)</span>
+print(a[-1])           <span class="c"># n  음수 인덱스는 뒤에서부터</span>
+print(id(a[0]), id(a[0]))</code></pre>
+  <div class="warn"><b>주의</b> 수업 주석은 "인덱싱할 때마다 새로운 문자열이 생성됨"인데, 실제로 실행하면 <code>id(a[0])</code> 두 값이 <b>같게</b> 나와요. 파이썬이 한 글자짜리 문자열은 미리 만들어 두고 재사용(캐싱)하기 때문이에요. 두 글자 이상의 슬라이싱 결과는 매번 새 객체가 만들어져요.</div>
+
+  <h3>3. Sequence: 슬라이싱 <code>[start:end:step]</code></h3>
+  <ul>
+    <li>start부터 <b>end-1</b>까지 (end는 포함 안 함), step 칸씩</li>
+    <li>start 생략 = 처음부터, end 생략 = 끝까지, step 생략 = 1</li>
+    <li>step이 <b>양수</b>면 앞→뒤로, 생략한 end는 마지막 인덱스까지 포함</li>
+    <li>step이 <b>음수</b>면 뒤→앞으로, 생략한 end는 0번 인덱스까지 포함. 이때는 start가 end보다 <b>커야</b> 한다</li>
+  </ul>
+  <div class="tbl"><table>
+    <tr><th>코드 (a = "Python")</th><th>결과</th><th>설명</th></tr>
+    <tr><td><code>a[0:]</code></td><td><code>'Python'</code></td><td>0부터 끝까지</td></tr>
+    <tr><td><code>a[:2]</code></td><td><code>'Py'</code></td><td>처음부터 인덱스 1까지</td></tr>
+    <tr><td><code>a[2:5]</code></td><td><code>'tho'</code></td><td>인덱스 2, 3, 4</td></tr>
+    <tr><td><code>a[2:]</code></td><td><code>'thon'</code></td><td>2부터 끝까지</td></tr>
+    <tr><td><code>a[2:4]</code></td><td><code>'th'</code></td><td>인덱스 2, 3</td></tr>
+    <tr><td><code>a[::1]</code></td><td><code>'Python'</code></td><td>전체 (= <code>a[0:6:1]</code>)</td></tr>
+    <tr><td><code>a[::2]</code></td><td><code>'Pto'</code></td><td>인덱스 0, 2, 4 (2칸씩)</td></tr>
+    <tr><td><code>a[::-1]</code></td><td><code>'nohtyP'</code></td><td>거꾸로 전체 (뒤집기)</td></tr>
+    <tr><td><code>a[5:1:-1]</code></td><td><code>'noht'</code></td><td>인덱스 5, 4, 3, 2 (1은 미포함)</td></tr>
+    <tr><td><code>a[0:5:-1]</code></td><td><code>''</code></td><td>step이 음수인데 start &lt; end → 빈 문자열</td></tr>
+    <tr><td><code>a[2:100]</code></td><td><code>'thon'</code></td><td>end가 범위를 넘어도 에러 없이 끝까지</td></tr>
+    <tr><td><code>a[100:200]</code></td><td><code>''</code></td><td>범위 밖 슬라이싱 → 빈 문자열</td></tr>
+    <tr><td><code>a[100]</code></td><td>IndexError</td><td><b>인덱싱</b>은 범위 밖이면 에러</td></tr>
+  </table></div>
+  <div class="warn"><b>수업 주석 오류</b> 수업 코드에는 <code>a[0:]  # Py 출력</code>, <code>a[2:5]  # thon 출력</code>으로 적혀 있지만, 실제 결과는 <code>'Python'</code>과 <code>'tho'</code>예요. <code>'thon'</code>이 나오려면 <code>a[2:]</code> 또는 <code>a[2:6]</code>.</div>
+
+  <h3>실습: 학번 잘라내기</h3>
+<pre><code>s = "1301"                                 <span class="c"># 1학년 3반 01번</span>
+<span class="c"># 1) 인덱싱만 사용</span>
+print(f"{s[0]}학년 {s[1]}반 {s[3]}번")         <span class="c"># 1학년 3반 1번</span>
+<span class="c"># 2) 슬라이싱만 사용</span>
+print(f"{s[0:1]}학년 {s[1:2]}반 {s[3:4]}번")   <span class="c"># 1학년 3반 1번</span>
+<span class="c"># 참고: s[2:]는 '01' → "01번"이 됨. 번호를 두 자리로 쓰려면 s[2:4]</span></code></pre>
 </section>
 
 <!-- 02 -->
@@ -1253,6 +1364,8 @@ parsed[1]["scores"]["kor"]   <span class="c"># 90</span></code></pre>
     <tr><td>01_datatype/ex5</td><td><code>"abc".isnumeric()  # 알파벳이면 True</code><br><code>"abc123".isalpha()  # 알파벳+숫자</code></td><td>isnumeric은 숫자 판별(→ False). 알파벳은 <code>isalpha()</code>, 알파벳+숫자는 <code>isalnum()</code></td></tr>
     <tr><td>01_datatype/ex5</td><td><code>s.endswith("Python.")  # False</code></td><td><b>True</b> (s가 "Python."으로 끝남)</td></tr>
     <tr><td>01_datatype/ex6</td><td><code>a[5:1:-1]  # noth</code></td><td><code>'noht'</code></td></tr>
+    <tr><td>01_datatype/ex6</td><td><code>a[0:]  # Py</code>, <code>a[2:5]  # thon</code></td><td><code>'Python'</code>, <code>'tho'</code> (thon은 <code>a[2:]</code>)</td></tr>
+    <tr><td>01_datatype/ex6</td><td>속도 비교의 문자열 쪽 for문이 <code>pass</code>, 10번만 반복</td><td><code>my_str += str(1)</code>을 10000번 해야 리스트 쪽과 비교가 됨</td></tr>
     <tr><td>03_control/ex2</td><td>홀수 합 while + continue</td><td>i가 2에서 멈춰 무한 루프. <code>i += 1</code>을 if 밖으로</td></tr>
     <tr><td>04_collection/ex2</td><td>3 또는 5의 배수 합 <code>range(1, 100)</code> → 2418</td><td>range(1, 100)은 2318. <b>2418</b>이 나오려면 <code>range(1, 101)</code> (100 포함)</td></tr>
     <tr><td>04_collection/ex2</td><td><code>for subjects, score in zip(subjects, scores)</code></td><td>반복 변수가 리스트 이름을 덮어씀. <code>for sub, score in ...</code>처럼 다른 이름</td></tr>
@@ -1378,5 +1491,49 @@ parsed[1]["scores"]["kor"]   <span class="c"># 90</span></code></pre>
   });
   var saved=null; try{saved=localStorage.getItem('blankMode')}catch(e){}
   if(saved==='1') set(true);
+})();
+(function(){
+  var KW={def:1,class:1,lambda:1,in:1,not:1,and:1,or:1,is:1,None:1,True:1,False:1,global:1,del:1,self:1,cls:1};
+  var CTL={if:1,elif:1,else:1,for:1,while:1,return:1,import:1,from:1,as:1,try:1,except:1,finally:1,raise:1,break:1,continue:1,pass:1,match:1,case:1,with:1,yield:1};
+  var RE=/(f?"(?:[^"\\\n]|\\.)*"|f?'(?:[^'\\\n]|\\.)*'|\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b|\b[A-Za-z_]\w*\b)/g;
+  function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function paint(txt){
+    var out='',last=0,m;
+    RE.lastIndex=0;
+    while((m=RE.exec(txt))){
+      var w=m[0],c='',nx=txt.charAt(m.index+w.length);
+      out+=esc(txt.slice(last,m.index));
+      if(w[0]=='"'||w[0]=="'"||(w[0]=='f'&&(w[1]=='"'||w[1]=="'"))) c='s';
+      else if(/^\d/.test(w)) c='n';
+      else if(CTL[w]) c='t';
+      else if(KW[w]) c='k';
+      else if(/^[A-Z][a-z]/.test(w)) c='y';
+      else if(nx=='(') c='f';
+      out+=c?'<span class="'+c+'">'+esc(w)+'</span>':esc(w);
+      last=m.index+w.length;
+    }
+    return out+esc(txt.slice(last));
+  }
+  document.querySelectorAll('pre code').forEach(function(code){
+    Array.prototype.slice.call(code.childNodes).forEach(function(n){
+      if(n.nodeType!==3) return;
+      var tmp=document.createElement('span');
+      tmp.innerHTML=paint(n.nodeValue);
+      var frag=document.createDocumentFragment();
+      while(tmp.firstChild) frag.appendChild(tmp.firstChild);
+      n.parentNode.replaceChild(frag,n);
+    });
+  });
+  var links={};
+  document.querySelectorAll('nav.rail a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+  if('IntersectionObserver' in window){
+    var spy=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        Object.keys(links).forEach(function(k){links[k].classList.toggle('on',k===e.target.id)});
+      });
+    },{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('main section').forEach(function(sec){spy.observe(sec)});
+  }
 })();
 </script>

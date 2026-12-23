@@ -41,15 +41,18 @@ num = [1]
 append_item(num)
 print(num)
 
+num = [1, 2]
+
+
 def swap2(num):
     num[0], num[1] = num[1], num[0]
-
+# [2, 1]
 swap2(num)
 print(num)
 
 def assign(num):
     num = [10]
-    
+# [10]
 
 assign(num)
 print(num)

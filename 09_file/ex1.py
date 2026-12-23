@@ -57,6 +57,8 @@ with open(FILE_PATH, "w", encoding="utf-8") as f:
 #  - for문       : 파일 객체를 반복하며 한 줄씩 읽기 (가장 많이 쓰임)
 # ===========================================================
 
+print("____________________")
+
 with open(FILE_PATH, "r", encoding="utf-8") as f:
     content = f.read()                  # 전체를 하나의 문자열로
     print(content)

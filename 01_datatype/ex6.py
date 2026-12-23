@@ -11,7 +11,7 @@ a = "Python"
 # # 1. 문자열은 원본 불변이다 -> Immutable
 # # =========================================================
 
-# a[0] = "J"                          # 문자열 내용 수정이 가능할까?
+a = "J"                          # 문자열 내용 수정이 가능할까?
 # print(type(a[0]))
 
 # # 문자열 메소드로 변경해도 원본은 그대로, 새로운 문자열 객체가 생성됨
@@ -33,8 +33,8 @@ import time
 my_str = ""
 
 start = time.time()
-for i in range(10):
-    pass                                    # 매번 새로운 문자열 객체를 생성
+for i in range(10000):
+    my_str += str(1)                        # 매번 새로운 문자열 객체를 생성
 end = time.time()
 
 print(my_str)
@@ -91,9 +91,9 @@ print(a[-1])                        # n 출력 -> 인덱싱 할 때마다 새로
 print(id(a[0]), id(a[0]))
 
 # 슬라이싱 (start:end-1:step)
-print(a[0:])                       # Py 출력
+print(a[0:])                       # Python 출력 (처음부터 끝까지)
 print(a[:2])                        # Py 출력 (처음부터)
-print(a[2:5])                        # thon 출력 (끝까지)
+print(a[2:5])                        # tho 출력 (끝까지는 a[2:] → thon)
 print(a[2:4])                       # th 출력 -> 슬라이싱도 할 때마다 새로운 문자열이 생성됨
 
 print(a[::1])                       # Python 출력 (step이 양수이면 끝까지, 마지막 인덱스 포함)

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파이썬 모의고사 00–09</title>
+<meta name="claude:search" content="고등학교 파이썬 프로그래밍 시험 범위(입출력, 자료형과 문자열, 연산자, 조건문과 반복문, 리스트·튜플·딕셔너리·집합, 함수, 모듈, 클래스, 예외 처리, 파일과 JSON)로 만든 100점 모의고사입니다. 객관식 25문항을 고르고 서술형 5문항을 쓴 뒤 채점하기를 누르면 점수, 정답 해설, 틀린 단원이 나옵니다. VS Code 다크 테마처럼 어두운 시험지에 50분 타이머가 있습니다.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: a quiet exam room. Always dark, matching the study notes.
+   IDEA: a printed test paper: header box with subject and points, numbered questions, an answer sheet bar.
+   PICTURE: the questions themselves, code syntax-coloured like the editor the class uses.
+   COLOUR and TYPE: #1f1f1f paper, #cccccc ink, blue for the selected answer, green/red only after grading. Pretendard + JetBrains Mono.
+   LAYOUT: one 780px column, sticky answer bar at the bottom with progress, timer and the grade button. */
+:root{color-scheme:dark;
+  --bg:#1f1f1f;--raise:#181818;--card:#252526;--hover:#2a2d2e;--ink:#cccccc;--strong:#e7e7e7;--muted:#9d9d9d;--faint:#6e7681;--line:#2b2b2b;
+  --blue:#4daafc;--btn:#0078d4;--sel:#264f78;--ok:#89d185;--bad:#f48771;--warn:#cca700;
+  --kw:#569cd6;--ctl:#c586c0;--str:#ce9178;--num:#b5cea8;--fn:#dcdcaa;--cls:#4ec9b0;--com:#6a9955;
+  --f-sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"D2Coding",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--f-sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--sel)}
+main{max-width:780px;margin:0 auto;padding:48px 20px 140px}
+b{font-weight:600;color:var(--strong)}
+code{font-family:var(--f-mono);font-size:.86em;color:var(--strong);background:#2b2b2b;padding:2px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:var(--f-mono);font-size:13.5px;line-height:1.7;background:var(--raise);border:1px solid var(--line);padding:14px 18px;border-radius:6px;overflow-x:auto;margin:12px 0;tab-size:4}
+pre code{background:none;padding:0;font-size:inherit;color:inherit;overflow-wrap:normal}
+.k{color:var(--kw)}.t{color:var(--ctl)}.s{color:var(--str)}.n{color:var(--num)}.f{color:var(--fn)}.y{color:var(--cls)}.c{color:var(--com)}
+
+.paper{border:1px solid #3c3c3c;border-radius:8px;overflow:hidden;margin-bottom:40px}
+.paper .top{padding:22px 24px;border-bottom:1px solid #3c3c3c}
+.paper .sub{font-size:14px;color:var(--muted)}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.2;margin:4px 0 0;color:var(--strong);letter-spacing:-.02em}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.meta div{padding:12px 24px;border-right:1px solid #3c3c3c}
+.meta div:last-child{border-right:0}
+.meta dt{font-size:12px;color:var(--faint)}
+.meta dd{margin:0;font-size:15px;color:var(--strong)}
+.rules{font-size:14px;color:var(--muted);margin:0 0 8px}
+
+h2{font-size:20px;color:var(--strong);margin:48px 0 4px}
+h2 small{font-size:14px;color:var(--muted);font-weight:400;margin-left:8px}
+ol.qs{list-style:none;margin:0;padding:0}
+.q{padding:28px 0;border-bottom:1px solid var(--line)}
+.qh{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline}
+.qh p{margin:0;color:var(--strong)}
+.qn{font-family:var(--f-mono);font-size:15px;color:var(--blue);min-width:1.6em}
+.pt{font-size:12px;color:var(--faint);white-space:nowrap}
+.opts{display:grid;gap:4px;margin-top:10px}
+.opt{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:start;padding:9px 12px;border-radius:6px;cursor:pointer;min-height:44px;border:1px solid transparent}
+.opt:hover{background:var(--hover)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .no{color:var(--muted);font-size:15px;line-height:1.6}
+.opt .tx{font-family:var(--f-mono);font-size:14px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.opt.prose .tx{font-family:var(--f-sans);font-size:15px;white-space:normal}
+.opt:has(input:checked){background:#1d3348;border-color:var(--sel)}
+.opt:has(input:checked) .no{color:var(--blue)}
+.opt:has(input:focus-visible){outline:1px solid var(--blue)}
+.done .opt{cursor:default}
+.done .opt.right{border-color:#3e6b3a;background:#1f2e1d}
+.done .opt.right .no{color:var(--ok)}
+.done .q.wrong .opt:has(input:checked){border-color:#7a3a30;background:#33211d}
+.done .q.wrong .opt:has(input:checked) .no{color:var(--bad)}
+.why{display:none;margin:12px 0 0;padding:12px 16px;background:var(--card);border-left:3px solid var(--ok);border-radius:0 4px 4px 0;font-size:14.5px}
+.why b{color:var(--ok);margin-right:6px}
+.done .why{display:block}
+.done .q.wrong .why{border-left-color:var(--bad)}
+.done .q.wrong .why b{color:var(--bad)}
+.done .q.wrong .qn::after{content:" ✗";color:var(--bad)}
+.done .q.right .qn::after{content:" ✓";color:var(--ok)}
+
+.after{margin:8px 0}
+.cond{margin:8px 0;padding-left:1.2em;font-size:15px}
+textarea{width:100%;margin-top:12px;background:var(--raise);color:var(--strong);border:1px solid #3c3c3c;border-radius:6px;padding:12px 14px;font:15px/1.6 var(--f-mono);resize:vertical;tab-size:4}
+textarea:focus{outline:1px solid var(--blue);border-color:var(--blue)}
+.model{display:none;margin-top:14px;padding:14px 16px;background:var(--card);border-radius:6px}
+.done .model{display:block}
+.ml{font-size:13px;color:var(--muted);margin-top:4px}
+.model pre{background:var(--bg)}
+.rub{margin:6px 0 10px;padding-left:1.2em;font-size:14px}
+.self{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+.seg{display:flex;border:1px solid #3c3c3c;border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-family:var(--f-mono);min-width:44px;min-height:40px;background:var(--raise);color:var(--ink);border:0;border-right:1px solid #3c3c3c;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--hover)}
+.seg button[aria-pressed="true"]{background:var(--btn);color:#fff}
+.hint{font-size:13px;color:var(--muted);margin:6px 0}
+
+#result{display:none;margin-top:48px;border:1px solid #3c3c3c;border-radius:8px;padding:22px 24px}
+.done #result{display:block}
+.score{font-size:clamp(40px,8vw,56px);font-weight:700;color:var(--strong);line-height:1.1}
+.score small{font-size:18px;color:var(--muted);font-weight:400}
+.split{color:var(--muted);font-size:14px;margin:6px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:left}
+th{font-weight:500;color:var(--muted);font-size:13px}
+td.r{text-align:right;font-variant-numeric:tabular-nums}
+td a{color:var(--bad);text-decoration:none;font-family:var(--f-mono)}
+td a:hover{text-decoration:underline}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:#181818;border-top:1px solid #3c3c3c;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:780px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prog{font-size:14px;color:var(--muted);margin-right:auto}
+.prog b{font-family:var(--f-mono)}
+.timer{font-family:var(--f-mono);font-size:15px;color:var(--strong);min-width:4.2em;text-align:right}
+.timer.low{color:var(--warn)}
+.btn{font:inherit;font-size:14px;border:0;border-radius:4px;cursor:pointer;min-height:40px;padding:6px 14px;background:#313131;color:var(--ink)}
+.btn:hover{background:#3c3c3c}
+.btn.main{background:var(--btn);color:#fff}
+.btn.main:hover{background:#026ec1}
+.btn:focus-visible,.seg button:focus-visible{outline:1px solid var(--blue);outline-offset:2px}
+@media (max-width:600px){
+  main{padding:28px 14px 150px}
+  .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .meta div:nth-child(2){border-right:0}
+  .meta div:nth-child(-n+2){border-bottom:1px solid #3c3c3c}
+  .paper .top,.meta div{padding-left:16px;padding-right:16px}
+  pre{font-size:12.5px;padding:12px}
+  .prog{width:100%}
+}
+</style>
+
+<main id="exam">
+<div class="paper">
+  <div class="top">
+    <div class="sub">Python Programming · 00_io ~ 09_file</div>
+    <h1>파이썬 프로그래밍 모의고사</h1>
+  </div>
+  <dl class="meta">
+    <div><dt>문항</dt><dd>객관식 25 · 서술형 5</dd></div>
+    <div><dt>배점</dt><dd>3점 × 25 + 5점 × 5</dd></div>
+    <div><dt>만점</dt><dd>100점</dd></div>
+    <div><dt>시간</dt><dd>50분</dd></div>
+  </dl>
+</div>
+<p class="rules">객관식은 보기를 고르고, 서술형은 칸에 답을 쓴 뒤 아래 <b>채점하기</b>를 누르세요. 객관식은 자동 채점되고, 서술형은 모범 답안과 채점 기준을 보고 직접 점수를 고릅니다. 모든 코드 문항의 정답은 실제 실행 결과로 확인했어요. 고른 답은 이 브라우저에 저장됩니다.</p>
+
+<h2>Ⅰ. 객관식<small>각 3점</small></h2>
+<ol class="qs">
+<li class="q" id="q1" data-ans="2" data-unit="00_io">
+  <div class="qh"><span class="qn">1</span><p>다음 코드를 실행하고 <code>3 4</code>를 입력했을 때 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>a, b = input().split()
+print(a * 2 + b)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q1" value="0"><span class="no">①</span><span class="tx">10</span></label><label class="opt"><input type="radio" name="q1" value="1"><span class="no">②</span><span class="tx">64</span></label><label class="opt"><input type="radio" name="q1" value="2"><span class="no">③</span><span class="tx">334</span></label><label class="opt"><input type="radio" name="q1" value="3"><span class="no">④</span><span class="tx">3 3 4</span></label><label class="opt"><input type="radio" name="q1" value="4"><span class="no">⑤</span><span class="tx">TypeError</span></label></div>
+  <div class="why"><b>정답 ③</b> input()은 항상 문자열을 돌려줘요. a = &#x27;3&#x27;, b = &#x27;4&#x27;라서 &#x27;3&#x27; * 2 = &#x27;33&#x27;, 여기에 &#x27;4&#x27;를 이어 붙여 &#x27;334&#x27;가 돼요.</div>
+</li>
+<li class="q" id="q2" data-ans="2" data-unit="01_datatype">
+  <div class="qh"><span class="qn">2</span><p>변수 이름으로 사용할 수 <b>없는</b> 것은?</p><span class="pt">3점</span></div>
+  
+  <div class="opts"><label class="opt"><input type="radio" name="q2" value="0"><span class="no">①</span><span class="tx">_score</span></label><label class="opt"><input type="radio" name="q2" value="1"><span class="no">②</span><span class="tx">이름</span></label><label class="opt"><input type="radio" name="q2" value="2"><span class="no">③</span><span class="tx">2nd_name</span></label><label class="opt"><input type="radio" name="q2" value="3"><span class="no">④</span><span class="tx">studentName</span></label><label class="opt"><input type="radio" name="q2" value="4"><span class="no">⑤</span><span class="tx">MAX_COUNT</span></label></div>
+  <div class="why"><b>정답 ③</b> 변수 이름은 숫자로 시작할 수 없어요. 한글 변수명과 언더바로 시작하는 이름은 가능해요.</div>
+</li>
+<li class="q" id="q3" data-ans="0" data-unit="01_datatype">
+  <div class="qh"><span class="qn">3</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>print(f&quot;{3.14159:.2f}|{1234567:,}|{7:03d}&quot;)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q3" value="0"><span class="no">①</span><span class="tx">3.14|1,234,567|007</span></label><label class="opt"><input type="radio" name="q3" value="1"><span class="no">②</span><span class="tx">3.15|1,234,567|007</span></label><label class="opt"><input type="radio" name="q3" value="2"><span class="no">③</span><span class="tx">3.14|1234567|7</span></label><label class="opt"><input type="radio" name="q3" value="3"><span class="no">④</span><span class="tx">3.14|1,234,567|  7</span></label><label class="opt"><input type="radio" name="q3" value="4"><span class="no">⑤</span><span class="tx">3.1|1,234,567|700</span></label></div>
+  <div class="why"><b>정답 ①</b> :.2f는 소수점 둘째 자리까지(반올림), :, 는 천 단위 쉼표, :03d는 폭 3에 빈자리를 0으로 채워요.</div>
+</li>
+<li class="q" id="q4" data-ans="0" data-unit="01_datatype">
+  <div class="qh"><span class="qn">4</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>s = &quot;Python Programming&quot;
+print(s[7:10], s[-3:], s[::-1][:3])</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q4" value="0"><span class="no">①</span><span class="tx">Pro ing gni</span></label><label class="opt"><input type="radio" name="q4" value="1"><span class="no">②</span><span class="tx">Prog ing gni</span></label><label class="opt"><input type="radio" name="q4" value="2"><span class="no">③</span><span class="tx">Pro ing nim</span></label><label class="opt"><input type="radio" name="q4" value="3"><span class="no">④</span><span class="tx">Pro ng gni</span></label><label class="opt"><input type="radio" name="q4" value="4"><span class="no">⑤</span><span class="tx">ro ing gni</span></label></div>
+  <div class="why"><b>정답 ①</b> 공백도 한 글자예요. P(7) r(8) o(9)까지라서 s[7:10]은 &#x27;Pro&#x27;. s[-3:]은 뒤에서 3글자 &#x27;ing&#x27;. s[::-1]은 뒤집은 &#x27;gnimmargorP nohtyP&#x27;라서 앞 3글자는 &#x27;gni&#x27;.</div>
+</li>
+<li class="q" id="q5" data-ans="2" data-unit="01_datatype">
+  <div class="qh"><span class="qn">5</span><p><code>s = "Python"</code>일 때, 실행하면 <b>오류</b>가 나는 코드는?</p><span class="pt">3점</span></div>
+  
+  <div class="opts"><label class="opt"><input type="radio" name="q5" value="0"><span class="no">①</span><span class="tx">s.upper()</span></label><label class="opt"><input type="radio" name="q5" value="1"><span class="no">②</span><span class="tx">s[-1]</span></label><label class="opt"><input type="radio" name="q5" value="2"><span class="no">③</span><span class="tx">s[0] = &quot;J&quot;</span></label><label class="opt"><input type="radio" name="q5" value="3"><span class="no">④</span><span class="tx">s = &quot;J&quot;</span></label><label class="opt"><input type="radio" name="q5" value="4"><span class="no">⑤</span><span class="tx">s[10:]</span></label></div>
+  <div class="why"><b>정답 ③</b> 문자열은 immutable이라 글자 하나를 바꿀 수 없어요(TypeError). s = &quot;J&quot;는 원본을 바꾸는 게 아니라 s가 새 문자열을 가리키게 하는 재대입이라 괜찮아요. 슬라이싱은 범위를 벗어나도 오류 없이 빈 문자열이에요.</div>
+</li>
+<li class="q" id="q6" data-ans="1" data-unit="01_datatype">
+  <div class="qh"><span class="qn">6</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>data = &quot;a,b,,c&quot;
+parts = data.split(&quot;,&quot;)
+print(len(parts), &quot;-&quot;.join(parts))</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q6" value="0"><span class="no">①</span><span class="tx">3 a-b-c</span></label><label class="opt"><input type="radio" name="q6" value="1"><span class="no">②</span><span class="tx">4 a-b--c</span></label><label class="opt"><input type="radio" name="q6" value="2"><span class="no">③</span><span class="tx">4 a-b-c</span></label><label class="opt"><input type="radio" name="q6" value="3"><span class="no">④</span><span class="tx">3 a-b--c</span></label><label class="opt"><input type="radio" name="q6" value="4"><span class="no">⑤</span><span class="tx">5 a-b--c</span></label></div>
+  <div class="why"><b>정답 ②</b> 쉼표 두 개 사이에 빈 문자열 &#x27;&#x27;이 하나 생겨서 [&#x27;a&#x27;, &#x27;b&#x27;, &#x27;&#x27;, &#x27;c&#x27;], 4개예요. join하면 빈 문자열 자리도 &#x27;-&#x27;로 이어져서 a-b--c.</div>
+</li>
+<li class="q" id="q7" data-ans="0" data-unit="02_operator">
+  <div class="qh"><span class="qn">7</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>print(6 &amp; 3, 6 | 3, 6 ^ 3, 6 &lt;&lt; 2, ~6)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q7" value="0"><span class="no">①</span><span class="tx">2 7 5 24 -7</span></label><label class="opt"><input type="radio" name="q7" value="1"><span class="no">②</span><span class="tx">2 7 5 12 -7</span></label><label class="opt"><input type="radio" name="q7" value="2"><span class="no">③</span><span class="tx">2 7 4 24 -6</span></label><label class="opt"><input type="radio" name="q7" value="3"><span class="no">④</span><span class="tx">3 7 5 24 -7</span></label><label class="opt"><input type="radio" name="q7" value="4"><span class="no">⑤</span><span class="tx">2 5 7 24 -7</span></label></div>
+  <div class="why"><b>정답 ①</b> 6 = 110, 3 = 011. &amp; → 010(2), | → 111(7), ^ → 101(5). &lt;&lt; 2는 ×4라서 24. ~n = -(n+1)이라서 -7.</div>
+</li>
+<li class="q" id="q8" data-ans="0" data-unit="02_operator">
+  <div class="qh"><span class="qn">8</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>a, b = 10, 0
+if a &gt; 0 or a / b:
+    print(&quot;yes&quot;)
+else:
+    print(&quot;no&quot;)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q8" value="0"><span class="no">①</span><span class="tx">yes</span></label><label class="opt"><input type="radio" name="q8" value="1"><span class="no">②</span><span class="tx">no</span></label><label class="opt"><input type="radio" name="q8" value="2"><span class="no">③</span><span class="tx">ZeroDivisionError</span></label><label class="opt"><input type="radio" name="q8" value="3"><span class="no">④</span><span class="tx">아무것도 출력되지 않는다</span></label><label class="opt"><input type="radio" name="q8" value="4"><span class="no">⑤</span><span class="tx">SyntaxError</span></label></div>
+  <div class="why"><b>정답 ①</b> 단락 평가: or는 앞이 True면 뒤를 계산하지 않아요. a / b는 실행되지 않아서 에러가 없어요.</div>
+</li>
+<li class="q" id="q9" data-ans="0" data-unit="03_control">
+  <div class="qh"><span class="qn">9</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>for i in range(1, 10):
+    if i % 4 == 0:
+        break
+    print(i, end=&quot;&quot;)
+else:
+    print(&quot;끝&quot;)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q9" value="0"><span class="no">①</span><span class="tx">123</span></label><label class="opt"><input type="radio" name="q9" value="1"><span class="no">②</span><span class="tx">123끝</span></label><label class="opt"><input type="radio" name="q9" value="2"><span class="no">③</span><span class="tx">1235679끝</span></label><label class="opt"><input type="radio" name="q9" value="3"><span class="no">④</span><span class="tx">1234</span></label><label class="opt"><input type="radio" name="q9" value="4"><span class="no">⑤</span><span class="tx">끝</span></label></div>
+  <div class="why"><b>정답 ①</b> i = 4에서 break. 반복문의 else는 break 없이 끝났을 때만 실행되니까 &#x27;끝&#x27;은 출력되지 않아요.</div>
+</li>
+<li class="q" id="q10" data-ans="1" data-unit="03_control">
+  <div class="qh"><span class="qn">10</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>tot = 0
+for i in range(1, 11):
+    if i % 3 == 0:
+        continue
+    tot += i
+print(tot)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q10" value="0"><span class="no">①</span><span class="tx">18</span></label><label class="opt"><input type="radio" name="q10" value="1"><span class="no">②</span><span class="tx">37</span></label><label class="opt"><input type="radio" name="q10" value="2"><span class="no">③</span><span class="tx">55</span></label><label class="opt"><input type="radio" name="q10" value="3"><span class="no">④</span><span class="tx">45</span></label><label class="opt"><input type="radio" name="q10" value="4"><span class="no">⑤</span><span class="tx">무한 루프</span></label></div>
+  <div class="why"><b>정답 ②</b> 1~10의 합 55에서 continue로 건너뛴 3, 6, 9(합 18)를 빼면 37.</div>
+</li>
+<li class="q" id="q11" data-ans="1" data-unit="04_collection">
+  <div class="qh"><span class="qn">11</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>a = [1, 2, 3]
+a.append([4, 5])
+a.extend([6, 7])
+print(len(a), a[3])</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q11" value="0"><span class="no">①</span><span class="tx">7 4</span></label><label class="opt"><input type="radio" name="q11" value="1"><span class="no">②</span><span class="tx">6 [4, 5]</span></label><label class="opt"><input type="radio" name="q11" value="2"><span class="no">③</span><span class="tx">5 [4, 5]</span></label><label class="opt"><input type="radio" name="q11" value="3"><span class="no">④</span><span class="tx">6 4</span></label><label class="opt"><input type="radio" name="q11" value="4"><span class="no">⑤</span><span class="tx">7 [4, 5]</span></label></div>
+  <div class="why"><b>정답 ②</b> append는 리스트를 통째로 원소 1개로 넣어요 → [1, 2, 3, [4, 5]]. extend는 하나씩 풀어서 넣어요 → [1, 2, 3, [4, 5], 6, 7]. 길이 6, a[3]은 [4, 5].</div>
+</li>
+<li class="q" id="q12" data-ans="1" data-unit="04_collection">
+  <div class="qh"><span class="qn">12</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>a = [[1, 2], [3, 4]]
+b = a.copy()
+b[0].append(9)
+b[1] = [0]
+print(a)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q12" value="0"><span class="no">①</span><span class="tx">[[1, 2], [3, 4]]</span></label><label class="opt"><input type="radio" name="q12" value="1"><span class="no">②</span><span class="tx">[[1, 2, 9], [3, 4]]</span></label><label class="opt"><input type="radio" name="q12" value="2"><span class="no">③</span><span class="tx">[[1, 2, 9], [0]]</span></label><label class="opt"><input type="radio" name="q12" value="3"><span class="no">④</span><span class="tx">[[1, 2], [0]]</span></label><label class="opt"><input type="radio" name="q12" value="4"><span class="no">⑤</span><span class="tx">[[1, 2, 9], [3, 4, 0]]</span></label></div>
+  <div class="why"><b>정답 ②</b> copy()는 얕은 복사라서 안쪽 리스트는 a와 b가 같이 써요. b[0].append(9)는 같이 쓰는 [1, 2]를 수정 → a에도 보여요. b[1] = [0]은 b의 칸만 새 리스트로 바꾼 거라 a에는 영향 없어요.</div>
+</li>
+<li class="q" id="q13" data-ans="2" data-unit="04_collection">
+  <div class="qh"><span class="qn">13</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>g = (x for x in range(1, 5))
+next(g)
+print(sum(g), sum(g))</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q13" value="0"><span class="no">①</span><span class="tx">10 10</span></label><label class="opt"><input type="radio" name="q13" value="1"><span class="no">②</span><span class="tx">9 9</span></label><label class="opt"><input type="radio" name="q13" value="2"><span class="no">③</span><span class="tx">9 0</span></label><label class="opt"><input type="radio" name="q13" value="3"><span class="no">④</span><span class="tx">10 0</span></label><label class="opt"><input type="radio" name="q13" value="4"><span class="no">⑤</span><span class="tx">TypeError</span></label></div>
+  <div class="why"><b>정답 ③</b> ( ) 컴프리헨션은 제너레이터예요. next(g)로 1을 꺼냈으니 남은 2+3+4 = 9. 제너레이터는 한 번 다 쓰면 끝이라 두 번째 sum은 0.</div>
+</li>
+<li class="q" id="q14" data-ans="1" data-unit="04_collection">
+  <div class="qh"><span class="qn">14</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>d = {&quot;kor&quot;: 90, &quot;mat&quot;: 85}
+d[&quot;eng&quot;] = 80
+d[&quot;kor&quot;] = 95
+print(d.get(&quot;sci&quot;, 0), len(d), sorted(d.items(), key=lambda x: x[1])[0])</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q14" value="0"><span class="no">①</span><span class="tx">None 3 (&#x27;eng&#x27;, 80)</span></label><label class="opt"><input type="radio" name="q14" value="1"><span class="no">②</span><span class="tx">0 3 (&#x27;eng&#x27;, 80)</span></label><label class="opt"><input type="radio" name="q14" value="2"><span class="no">③</span><span class="tx">0 4 (&#x27;eng&#x27;, 80)</span></label><label class="opt"><input type="radio" name="q14" value="3"><span class="no">④</span><span class="tx">KeyError</span></label><label class="opt"><input type="radio" name="q14" value="4"><span class="no">⑤</span><span class="tx">0 3 (&#x27;mat&#x27;, 85)</span></label></div>
+  <div class="why"><b>정답 ②</b> 없는 키에 대입하면 추가, 있는 키에 대입하면 덮어써요 → 키 3개. get은 키가 없으면 기본값 0. key=lambda x: x[1]은 값 기준 오름차순이라 첫 번째는 (&#x27;eng&#x27;, 80).</div>
+</li>
+<li class="q" id="q15" data-ans="0" data-unit="04_collection">
+  <div class="qh"><span class="qn">15</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>a = {1, 2, 3, 4}
+b = {3, 4, 5}
+print(a &amp; b, a - b, len(a | b))</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q15" value="0"><span class="no">①</span><span class="tx">{3, 4} {1, 2} 5</span></label><label class="opt"><input type="radio" name="q15" value="1"><span class="no">②</span><span class="tx">{3, 4} {1, 2, 5} 5</span></label><label class="opt"><input type="radio" name="q15" value="2"><span class="no">③</span><span class="tx">{1, 2, 3, 4, 5} {1, 2} 7</span></label><label class="opt"><input type="radio" name="q15" value="3"><span class="no">④</span><span class="tx">{3, 4} {5} 5</span></label><label class="opt"><input type="radio" name="q15" value="4"><span class="no">⑤</span><span class="tx">{3, 4} {1, 2} 7</span></label></div>
+  <div class="why"><b>정답 ①</b> &amp; 교집합 {3, 4}, - 차집합(a에만 있는 것) {1, 2}, | 합집합 {1, 2, 3, 4, 5}는 중복이 없어서 5개.</div>
+</li>
+<li class="q" id="q16" data-ans="1" data-unit="05_function">
+  <div class="qh"><span class="qn">16</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>def f(a, b=2, *args, **kwargs):
+    return a + b + sum(args) + len(kwargs)
+
+print(f(1, 10, 3, 4, x=5, y=6))</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q16" value="0"><span class="no">①</span><span class="tx">29</span></label><label class="opt"><input type="radio" name="q16" value="1"><span class="no">②</span><span class="tx">20</span></label><label class="opt"><input type="radio" name="q16" value="2"><span class="no">③</span><span class="tx">18</span></label><label class="opt"><input type="radio" name="q16" value="3"><span class="no">④</span><span class="tx">16</span></label><label class="opt"><input type="radio" name="q16" value="4"><span class="no">⑤</span><span class="tx">TypeError</span></label></div>
+  <div class="why"><b>정답 ②</b> a = 1, b = 10(기본값 무시), args = (3, 4), kwargs = {&#x27;x&#x27;: 5, &#x27;y&#x27;: 6}. 1 + 10 + 7 + len(kwargs) 2 = 20.</div>
+</li>
+<li class="q" id="q17" data-ans="1" data-unit="05_function">
+  <div class="qh"><span class="qn">17</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>def change(x, y):
+    x = 100
+    y.append(100)
+    y = [0]
+
+a = 1
+b = [1]
+change(a, b)
+print(a, b)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q17" value="0"><span class="no">①</span><span class="tx">100 [1, 100]</span></label><label class="opt"><input type="radio" name="q17" value="1"><span class="no">②</span><span class="tx">1 [1, 100]</span></label><label class="opt"><input type="radio" name="q17" value="2"><span class="no">③</span><span class="tx">1 [0]</span></label><label class="opt"><input type="radio" name="q17" value="3"><span class="no">④</span><span class="tx">100 [0]</span></label><label class="opt"><input type="radio" name="q17" value="4"><span class="no">⑤</span><span class="tx">1 [1]</span></label></div>
+  <div class="why"><b>정답 ②</b> x = 100, y = [0]은 함수 안 변수에 재대입한 것뿐이라 바깥에 영향이 없어요. y.append(100)은 a, b와 같이 쓰는 리스트 객체를 수정해서 b에 보여요.</div>
+</li>
+<li class="q" id="q18" data-ans="1" data-unit="05_function">
+  <div class="qh"><span class="qn">18</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>n = 10
+def f():
+    global n
+    n += 5
+def g():
+    n = 0
+f()
+g()
+print(n)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q18" value="0"><span class="no">①</span><span class="tx">10</span></label><label class="opt"><input type="radio" name="q18" value="1"><span class="no">②</span><span class="tx">15</span></label><label class="opt"><input type="radio" name="q18" value="2"><span class="no">③</span><span class="tx">0</span></label><label class="opt"><input type="radio" name="q18" value="3"><span class="no">④</span><span class="tx">5</span></label><label class="opt"><input type="radio" name="q18" value="4"><span class="no">⑤</span><span class="tx">UnboundLocalError</span></label></div>
+  <div class="why"><b>정답 ②</b> f는 global로 전역 n을 15로 바꿔요. g의 n = 0은 global 선언이 없어서 g 안의 지역 변수가 새로 생길 뿐이에요.</div>
+</li>
+<li class="q" id="q19" data-ans="3" data-unit="06_module">
+  <div class="qh"><span class="qn">19</span><p><code>__name__</code>에 대한 설명으로 옳은 것은?</p><span class="pt">3점</span></div>
+  
+  <div class="opts"><label class="opt prose"><input type="radio" name="q19" value="0"><span class="no">①</span><span class="tx">파일을 직접 실행하면 __name__에는 파일 이름이 들어간다.</span></label><label class="opt prose"><input type="radio" name="q19" value="1"><span class="no">②</span><span class="tx">다른 파일에서 import하면 __name__에는 &quot;__main__&quot;이 들어간다.</span></label><label class="opt prose"><input type="radio" name="q19" value="2"><span class="no">③</span><span class="tx">import하면 if __name__ == &quot;__main__&quot;: 블록 안의 코드만 실행된다.</span></label><label class="opt prose"><input type="radio" name="q19" value="3"><span class="no">④</span><span class="tx">import하면 if __name__ == &quot;__main__&quot;: 블록 밖의 코드는 실행되고, 블록 안의 코드는 실행되지 않는다.</span></label><label class="opt prose"><input type="radio" name="q19" value="4"><span class="no">⑤</span><span class="tx">__pycache__ 폴더는 파일을 직접 실행할 때만 만들어진다.</span></label></div>
+  <div class="why"><b>정답 ④</b> 직접 실행 → &quot;__main__&quot;, import → 모듈 이름. import하면 모듈 파일이 위에서부터 실행되고 if 블록만 건너뛰어요. __pycache__는 import할 때 만들어져요.</div>
+</li>
+<li class="q" id="q20" data-ans="0" data-unit="07_class">
+  <div class="qh"><span class="qn">20</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>class Dog:
+    count = 0
+    def __init__(self, name):
+        self.name = name
+        Dog.count += 1
+
+class Puppy(Dog):
+    def __init__(self, name):
+        super().__init__(name)
+        self.count = 100
+
+a = Dog(&quot;초코&quot;)
+b = Puppy(&quot;보리&quot;)
+print(Dog.count, b.count, a.count)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q20" value="0"><span class="no">①</span><span class="tx">2 100 2</span></label><label class="opt"><input type="radio" name="q20" value="1"><span class="no">②</span><span class="tx">1 100 1</span></label><label class="opt"><input type="radio" name="q20" value="2"><span class="no">③</span><span class="tx">2 2 2</span></label><label class="opt"><input type="radio" name="q20" value="3"><span class="no">④</span><span class="tx">2 100 100</span></label><label class="opt"><input type="radio" name="q20" value="4"><span class="no">⑤</span><span class="tx">1 1 1</span></label></div>
+  <div class="why"><b>정답 ①</b> Puppy도 super()로 부모 생성자를 불러서 Dog.count가 2가 돼요. self.count = 100은 b에만 인스턴스 변수를 새로 만들어요. a.count는 클래스 변수 2를 읽어요.</div>
+</li>
+<li class="q" id="q21" data-ans="1" data-unit="07_class">
+  <div class="qh"><span class="qn">21</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return self.name + &quot;: ...&quot;
+
+class Dog(Animal):
+    def speak(self):
+        return self.name + &quot;: 멍멍&quot;
+
+class Cat(Animal):
+    def speak(self):
+        return super().speak() + &quot;야옹&quot;
+
+for a in [Dog(&quot;D&quot;), Cat(&quot;C&quot;), Animal(&quot;A&quot;)]:
+    print(a.speak(), end=&quot; &quot;)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q21" value="0"><span class="no">①</span><span class="tx">D: 멍멍 C: 야옹 A: ...</span></label><label class="opt"><input type="radio" name="q21" value="1"><span class="no">②</span><span class="tx">D: 멍멍 C: ...야옹 A: ...</span></label><label class="opt"><input type="radio" name="q21" value="2"><span class="no">③</span><span class="tx">D: ... C: ...야옹 A: ...</span></label><label class="opt"><input type="radio" name="q21" value="3"><span class="no">④</span><span class="tx">D: 멍멍 C: ... A: ...</span></label><label class="opt"><input type="radio" name="q21" value="4"><span class="no">⑤</span><span class="tx">AttributeError</span></label></div>
+  <div class="why"><b>정답 ②</b> 다형성: 같은 speak()라도 객체마다 자기 클래스의 메소드가 실행돼요. Cat은 super().speak()로 부모의 &#x27;C: ...&#x27;를 받은 뒤 &#x27;야옹&#x27;을 붙여요.</div>
+</li>
+<li class="q" id="q22" data-ans="0" data-unit="08_exception">
+  <div class="qh"><span class="qn">22</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>for x in [2, 0, &quot;a&quot;]:
+    try:
+        print(10 / x, end=&quot; &quot;)
+    except ZeroDivisionError:
+        print(&quot;Z&quot;, end=&quot; &quot;)
+    except TypeError:
+        print(&quot;T&quot;, end=&quot; &quot;)
+    finally:
+        print(&quot;F&quot;, end=&quot; &quot;)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q22" value="0"><span class="no">①</span><span class="tx">5.0 F Z F T F</span></label><label class="opt"><input type="radio" name="q22" value="1"><span class="no">②</span><span class="tx">5.0 Z T F</span></label><label class="opt"><input type="radio" name="q22" value="2"><span class="no">③</span><span class="tx">5.0 F Z F</span></label><label class="opt"><input type="radio" name="q22" value="3"><span class="no">④</span><span class="tx">5.0 F Z T F</span></label><label class="opt"><input type="radio" name="q22" value="4"><span class="no">⑤</span><span class="tx">5 F Z F T F</span></label></div>
+  <div class="why"><b>정답 ①</b> finally는 예외가 있든 없든 매번 실행돼요. 10 / 2는 5.0(/는 항상 실수), 0은 ZeroDivisionError, 10 / &quot;a&quot;는 TypeError. try가 for 안에 있어서 에러가 나도 다음 값으로 계속 진행해요.</div>
+</li>
+<li class="q" id="q23" data-ans="3" data-unit="08_exception">
+  <div class="qh"><span class="qn">23</span><p>코드와 발생하는 예외의 연결이 <b>틀린</b> 것은?</p><span class="pt">3점</span></div>
+  
+  <div class="opts"><label class="opt"><input type="radio" name="q23" value="0"><span class="no">①</span><span class="tx">int(&quot;abc&quot;) → ValueError</span></label><label class="opt"><input type="radio" name="q23" value="1"><span class="no">②</span><span class="tx">[1, 2][5] → IndexError</span></label><label class="opt"><input type="radio" name="q23" value="2"><span class="no">③</span><span class="tx">{&quot;a&quot;: 1}[&quot;b&quot;] → KeyError</span></label><label class="opt"><input type="radio" name="q23" value="3"><span class="no">④</span><span class="tx">&quot;1&quot; + 1 → ValueError</span></label><label class="opt"><input type="radio" name="q23" value="4"><span class="no">⑤</span><span class="tx">10 / 0 → ZeroDivisionError</span></label></div>
+  <div class="why"><b>정답 ④</b> 문자열과 정수를 더하는 것처럼 자료형이 안 맞는 연산은 TypeError예요.</div>
+</li>
+<li class="q" id="q24" data-ans="1" data-unit="09_file">
+  <div class="qh"><span class="qn">24</span><p>다음 코드를 실행했을 때의 출력은? (t.txt는 처음에 없다)</p><span class="pt">3점</span></div>
+  <pre><code>with open(&quot;t.txt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    f.write(&quot;A\n&quot;)
+with open(&quot;t.txt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    f.write(&quot;B\n&quot;)
+with open(&quot;t.txt&quot;, &quot;a&quot;, encoding=&quot;utf-8&quot;) as f:
+    f.write(&quot;C\n&quot;)
+with open(&quot;t.txt&quot;, &quot;r&quot;, encoding=&quot;utf-8&quot;) as f:
+    print(f.readlines())</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q24" value="0"><span class="no">①</span><span class="tx">[&#x27;A\n&#x27;, &#x27;B\n&#x27;, &#x27;C\n&#x27;]</span></label><label class="opt"><input type="radio" name="q24" value="1"><span class="no">②</span><span class="tx">[&#x27;B\n&#x27;, &#x27;C\n&#x27;]</span></label><label class="opt"><input type="radio" name="q24" value="2"><span class="no">③</span><span class="tx">[&#x27;C\n&#x27;]</span></label><label class="opt"><input type="radio" name="q24" value="3"><span class="no">④</span><span class="tx">[&#x27;B&#x27;, &#x27;C&#x27;]</span></label><label class="opt"><input type="radio" name="q24" value="4"><span class="no">⑤</span><span class="tx">&#x27;B\nC\n&#x27;</span></label></div>
+  <div class="why"><b>정답 ②</b> w는 파일 내용을 전부 지우고 새로 써서 A가 사라져요. a는 뒤에 추가해요. readlines()는 줄 단위 리스트이고 각 줄 끝의 \n을 그대로 포함해요.</div>
+</li>
+<li class="q" id="q25" data-ans="1" data-unit="09_file">
+  <div class="qh"><span class="qn">25</span><p>다음 코드의 출력은?</p><span class="pt">3점</span></div>
+  <pre><code>import json
+s = json.dumps({&quot;ok&quot;: True, &quot;v&quot;: None, &quot;n&quot;: [1, 2]})
+print(type(s))
+print(s)</code></pre>
+  <div class="opts"><label class="opt"><input type="radio" name="q25" value="0"><span class="no">①</span><span class="tx">&lt;class &#x27;dict&#x27;&gt;<br>{&#x27;ok&#x27;: True, &#x27;v&#x27;: None, &#x27;n&#x27;: [1, 2]}</span></label><label class="opt"><input type="radio" name="q25" value="1"><span class="no">②</span><span class="tx">&lt;class &#x27;str&#x27;&gt;<br>{&quot;ok&quot;: true, &quot;v&quot;: null, &quot;n&quot;: [1, 2]}</span></label><label class="opt"><input type="radio" name="q25" value="2"><span class="no">③</span><span class="tx">&lt;class &#x27;str&#x27;&gt;<br>{&#x27;ok&#x27;: True, &#x27;v&#x27;: None, &#x27;n&#x27;: [1, 2]}</span></label><label class="opt"><input type="radio" name="q25" value="3"><span class="no">④</span><span class="tx">&lt;class &#x27;str&#x27;&gt;<br>{&quot;ok&quot;: True, &quot;v&quot;: None, &quot;n&quot;: [1, 2]}</span></label><label class="opt"><input type="radio" name="q25" value="4"><span class="no">⑤</span><span class="tx">&lt;class &#x27;json&#x27;&gt;<br>{&quot;ok&quot;: true, &quot;v&quot;: null, &quot;n&quot;: [1, 2]}</span></label></div>
+  <div class="why"><b>정답 ②</b> dumps(s = string)는 파이썬 객체를 JSON 형식 문자열로 바꿔요. JSON에서는 큰따옴표를 쓰고 True → true, None → null로 바뀌어요.</div>
+</li>
+</ol>
+
+<h2>Ⅱ. 서술형<small>각 5점</small></h2>
+<ol class="qs">
+<li class="q sa" id="q26" data-unit="01_datatype"><div class="qh"><span class="qn">26</span><p>문자열의 3가지 특징을 영어 용어와 함께 쓰고, <code>s[0] = "J"</code>가 오류인 이유를 그중 하나와 연결해 설명하시오.</p><span class="pt">5점</span></div>
+<textarea id="sa1" rows="5" spellcheck="false" placeholder="답을 쓰세요"></textarea>
+<div class="model"><div class="ml">모범 답안</div><pre><code>① Immutable(원본불변) ② Iterable(반복 가능) ③ Sequence(순서가 있음)
+s[0] = &quot;J&quot;는 문자열의 글자를 직접 바꾸려는 코드인데, 문자열은 Immutable이라 내용을 수정할 수 없어서 TypeError가 난다.</code></pre><div class="ml">채점 기준</div><ul class="rub"><li>특징 3개를 모두 맞게 씀: 3점 (1개당 1점)</li><li>Immutable과 연결해 이유를 설명: 2점</li></ul>
+  <div class="self"><span>내 점수</span><div class="seg" data-sa="1"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div></div></li>
+<li class="q sa" id="q27" data-unit="04_collection"><div class="qh"><span class="qn">27</span><p>다음 코드의 실행 결과를 쓰시오.</p><span class="pt">5점</span></div>
+<pre><code>nums = [3, 8, 1, 9, 4]
+result = {n: (&quot;짝&quot; if n % 2 == 0 else &quot;홀&quot;) for n in nums if n &gt; 2}
+print(result)</code></pre>
+<textarea id="sa2" rows="5" spellcheck="false" placeholder="답을 쓰세요"></textarea>
+<div class="model"><div class="ml">모범 답안</div><pre><code>{3: &#x27;홀&#x27;, 8: &#x27;짝&#x27;, 9: &#x27;홀&#x27;, 4: &#x27;짝&#x27;}</code></pre><div class="ml">채점 기준</div><ul class="rub"><li>1이 빠졌음: 2점</li><li>값(짝/홀)이 모두 맞음: 2점</li><li>딕셔너리 형식(중괄호, 따옴표)이 맞음: 1점</li></ul>
+  <div class="self"><span>내 점수</span><div class="seg" data-sa="2"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div></div></li>
+<li class="q sa" id="q28" data-unit="05_function"><div class="qh"><span class="qn">28</span><p>단어 리스트를 받아 <b>길이가 3 이상인 단어만 대문자로 바꾼 리스트</b>를 리턴하는 함수 <code>long_upper(words)</code>를 작성하시오. 함수 몸체는 리스트 컴프리헨션을 사용한 한 줄로 쓴다.</p><span class="pt">5점</span></div>
+<pre><code>print(long_upper([&quot;hi&quot;, &quot;cat&quot;, &quot;python&quot;, &quot;a&quot;]))   # [&#x27;CAT&#x27;, &#x27;PYTHON&#x27;]</code></pre>
+<textarea id="sa3" rows="8" spellcheck="false" placeholder="답을 쓰세요"></textarea>
+<div class="model"><div class="ml">모범 답안</div><pre><code>def long_upper(words):
+    return [w.upper() for w in words if len(w) &gt;= 3]
+
+print(long_upper([&quot;hi&quot;, &quot;cat&quot;, &quot;python&quot;, &quot;a&quot;]))</code></pre><div class="ml">채점 기준</div><ul class="rub"><li>def와 return이 맞음: 1점</li><li>if len(w) &gt;= 3 조건: 2점</li><li>upper()로 대문자 변환: 1점</li><li>리스트 컴프리헨션 한 줄: 1점</li></ul>
+  <div class="self"><span>내 점수</span><div class="seg" data-sa="3"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div></div></li>
+<li class="q sa" id="q29" data-unit="07_class"><div class="qh"><span class="qn">29</span><p>실행 결과가 <code>사각형 12</code>가 되도록 ① ~ ③을 채우고, ④에 알맞은 용어를 쓰시오.</p><span class="pt">5점</span></div>
+<pre><code>class Shape:
+    def __init__(self, name):
+        self.name = name
+    def area(self):
+        return 0
+
+class Rect(  ①  ):
+    def __init__(self, w, h):
+        ②                  # 부모 생성자로 name을 &quot;사각형&quot;으로 설정
+        self.w = w
+        self.h = h
+    def  ③ (self):         # 부모 메소드 재정의
+        return self.w * self.h
+
+r = Rect(3, 4)
+print(r.name, r.area())</code></pre>
+<p class="after">이처럼 같은 이름의 메소드를 호출해도 객체에 따라 다르게 동작하는 성질을 ( ④ )이라 한다.</p>
+<textarea id="sa4" rows="5" spellcheck="false" placeholder="답을 쓰세요"></textarea>
+<div class="model"><div class="ml">모범 답안</div><pre><code>① Shape
+② super().__init__(&quot;사각형&quot;)
+③ area
+④ 다형성</code></pre><pre><code>class Shape:
+    def __init__(self, name):
+        self.name = name
+    def area(self):
+        return 0
+
+class Rect(Shape):
+    def __init__(self, w, h):
+        super().__init__(&quot;사각형&quot;)
+        self.w = w
+        self.h = h
+    def area(self):
+        return self.w * self.h
+
+r = Rect(3, 4)
+print(r.name, r.area())</code></pre><div class="ml">채점 기준</div><ul class="rub"><li>①: 1점</li><li>②: 2점 (self를 넣으면 0점)</li><li>③: 1점</li><li>④: 1점</li></ul>
+  <div class="self"><span>내 점수</span><div class="seg" data-sa="4"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div></div></li>
+<li class="q sa" id="q30" data-unit="08_exception"><div class="qh"><span class="qn">30</span><p>정수를 입력받아 <code>100 / 입력값</code>을 출력하는 프로그램을 try-except-else-finally로 작성하시오.</p><span class="pt">5점</span></div>
+<ul class="cond"><li>숫자가 아니면 <code>숫자 아님</code> 출력</li><li>0이면 <code>0 불가</code> 출력</li><li>예외가 없으면 결과 출력 (예: 4 입력 → <code>25.0</code>)</li><li>어떤 경우든 마지막에 <code>끝</code> 출력</li></ul>
+<textarea id="sa5" rows="8" spellcheck="false" placeholder="답을 쓰세요"></textarea>
+<div class="model"><div class="ml">모범 답안</div><pre><code>try:
+    n = int(input())
+    r = 100 / n
+except ValueError:
+    print(&quot;숫자 아님&quot;)
+except ZeroDivisionError:
+    print(&quot;0 불가&quot;)
+else:
+    print(r)
+finally:
+    print(&quot;끝&quot;)</code></pre><p class="hint">실행 확인: [4] 25.0 / 끝 · [abc] 숫자 아님 / 끝 · [0] 0 불가 / 끝</p><div class="ml">채점 기준</div><ul class="rub"><li>ValueError 처리: 1점</li><li>ZeroDivisionError 처리: 1점</li><li>else에서 결과 출력: 1점</li><li>finally에서 끝 출력: 1점</li><li>int(input())으로 입력 변환: 1점</li></ul>
+  <div class="self"><span>내 점수</span><div class="seg" data-sa="5"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div></div></li>
+</ol>
+
+<section id="result" aria-live="polite">
+  <div class="sub" style="color:var(--muted);font-size:14px">결과</div>
+  <div class="score"><span id="total">0</span><small> / 100점</small></div>
+  <div class="split" id="split"></div>
+  <table>
+    <thead><tr><th>단원</th><th class="r">객관식 맞은 수</th><th>틀린 문항</th></tr></thead>
+    <tbody id="units"></tbody>
+  </table>
+</section>
+</main>
+
+<div class="bar"><div class="in">
+  <span class="prog">답한 객관식 <b id="cnt">0</b> / 25</span>
+  <span class="timer" id="clock">50:00</span>
+  <button class="btn" id="tbtn" type="button">타이머 시작</button>
+  <button class="btn" id="reset" type="button">다시 풀기</button>
+  <button class="btn main" id="grade" type="button">채점하기</button>
+</div></div>
+
+<script>
+{
+const KEY="pyExam0009";
+const exam=document.getElementById("exam");
+const mcs=[...document.querySelectorAll("li.q[data-ans]")];
+const UNITS=["00_io", "01_datatype", "02_operator", "03_control", "04_collection", "05_function", "06_module", "07_class", "08_exception", "09_file"];
+let st={mc:{},sa:{},self:{},done:false,left:3000};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+const cnt=document.getElementById("cnt");
+const count=()=>{cnt.textContent=Object.keys(st.mc).length};
+mcs.forEach((li,i)=>{
+  const n=i+1;
+  if(st.mc[n]!=null){const r=li.querySelector(`input[value="${st.mc[n]}"]`);if(r)r.checked=true}
+  li.addEventListener("change",e=>{if(st.done){e.target.checked=false;const r=li.querySelector(`input[value="${st.mc[n]}"]`);if(r)r.checked=true;return}st.mc[n]=+e.target.value;save();count()});
+});
+document.querySelectorAll("textarea").forEach(t=>{
+  const k=t.id;t.value=st.sa[k]||"";
+  t.addEventListener("input",()=>{st.sa[k]=t.value;save()});
+  t.addEventListener("keydown",e=>{if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const p=t.selectionStart;t.setRangeText("    ",p,t.selectionEnd,"end");st.sa[k]=t.value;save()}});
+});
+document.querySelectorAll(".seg").forEach(seg=>{
+  const k=seg.dataset.sa;
+  const paint=()=>seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(st.self[k]===+b.dataset.v)));
+  paint();
+  seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.self[k]=+b.dataset.v;save();paint();score()});
+});
+
+function score(){
+  let mc=0;const per={};UNITS.forEach(u=>per[u]={ok:0,all:0,bad:[]});
+  mcs.forEach((li,i)=>{
+    const n=i+1,a=+li.dataset.ans,u=li.dataset.unit,ok=st.mc[n]===a;
+    per[u].all++;if(ok){per[u].ok++;mc+=3}else per[u].bad.push(n);
+    li.classList.toggle("right",ok);li.classList.toggle("wrong",!ok);
+    li.querySelectorAll(".opt").forEach((o,j)=>o.classList.toggle("right",j===a));
+  });
+  let sa=0;Object.values(st.self).forEach(v=>sa+=v);
+  const graded=Object.keys(st.self).length;
+  document.getElementById("total").textContent=mc+sa;
+  document.getElementById("split").textContent=`객관식 ${mc} / 75 · 서술형 ${sa} / 25`+(graded<5?` (서술형 ${5-graded}문항 점수 미입력)`:"");
+  const tb=document.getElementById("units");tb.innerHTML="";
+  UNITS.forEach(u=>{
+    const p=per[u];if(!p.all)return;
+    const tr=document.createElement("tr");
+    const a=document.createElement("td");a.textContent=u;
+    const b=document.createElement("td");b.className="r";b.textContent=`${p.ok} / ${p.all}`;
+    const c=document.createElement("td");
+    if(!p.bad.length)c.textContent="—";
+    p.bad.forEach((n,k)=>{const l=document.createElement("a");l.href="#q"+n;l.textContent=n+"번";c.appendChild(l);if(k<p.bad.length-1)c.appendChild(document.createTextNode(", "))});
+    tr.append(a,b,c);tb.appendChild(tr);
+  });
+}
+const gbtn=document.getElementById("grade");
+function setDone(on){st.done=on;exam.classList.toggle("done",on);gbtn.textContent=on?"결과 보기":"채점하기";if(on){score();stop()}}
+gbtn.addEventListener("click",()=>{if(!st.done){setDone(true);save()}document.getElementById("result").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
+
+const rbtn=document.getElementById("reset");let arm=false,armT;
+rbtn.addEventListener("click",()=>{
+  if(!arm){arm=true;rbtn.textContent="한 번 더 누르면 초기화";armT=setTimeout(()=>{arm=false;rbtn.textContent="다시 풀기"},3000);return}
+  clearTimeout(armT);arm=false;rbtn.textContent="다시 풀기";
+  stop();st={mc:{},sa:{},self:{},done:false,left:3000};save();
+  document.querySelectorAll("input[type=radio]").forEach(r=>r.checked=false);
+  document.querySelectorAll("textarea").forEach(t=>t.value="");
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed","false"));
+  setDone(false);count();tick();window.scrollTo(0,0);
+});
+
+const clock=document.getElementById("clock"),tbtn=document.getElementById("tbtn");let timer=null;
+function tick(){const s=Math.max(0,st.left);clock.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");clock.classList.toggle("low",s<=300)}
+function stop(){if(timer){clearInterval(timer);timer=null}tbtn.textContent=st.left<3000&&st.left>0?"타이머 계속":"타이머 시작"}
+tbtn.addEventListener("click",()=>{
+  if(timer){stop();return}
+  if(st.left<=0)st.left=3000;
+  timer=setInterval(()=>{st.left--;tick();if(st.left%10===0)save();if(st.left<=0){stop();clock.textContent="시간 종료"}},1000);
+  tbtn.textContent="일시정지";
+});
+tick();count();stop();if(st.done)setDone(true);
+
+const KW={def:1,class:1,lambda:1,in:1,not:1,and:1,or:1,is:1,None:1,True:1,False:1,global:1,self:1,cls:1};
+const CTL={if:1,elif:1,else:1,for:1,while:1,return:1,import:1,from:1,as:1,try:1,except:1,finally:1,raise:1,break:1,continue:1,pass:1,with:1};
+const RE=/(#[^\n]*|f?"(?:[^"\\\n]|\\.)*"|f?'(?:[^'\\\n]|\\.)*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/g;
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+document.querySelectorAll("pre code").forEach(code=>{
+  const txt=code.textContent;let out="",last=0,m;RE.lastIndex=0;
+  while((m=RE.exec(txt))){
+    const w=m[0],nx=txt.charAt(m.index+w.length);let c="";
+    if(w[0]==="#")c="c";
+    else if(w[0]==='"'||w[0]==="'"||(w[0]==="f"&&(w[1]==='"'||w[1]==="'")))c="s";
+    else if(/^\d/.test(w))c="n";else if(CTL[w])c="t";else if(KW[w])c="k";
+    else if(/^[A-Z][a-z]/.test(w))c="y";else if(nx==="(")c="f";
+    out+=esc(txt.slice(last,m.index))+(c?`<span class="${c}">${esc(w)}</span>`:esc(w));last=m.index+w.length;
+  }
+  code.innerHTML=out+esc(txt.slice(last));
+});
+}
+</script>

@@ -49,6 +49,7 @@ ori = [[1, 2], [3, 4]]
 
 result2 = ori.copy()
 result2[0].append(100)
+print(result2, ori)
 # 깊은 복사를 하려면?
 import copy
 
